@@ -138,6 +138,14 @@ Ví dụ tách câu (bản đầy đủ: [feasibility.md §3](feasibility.md#3-t
 
 Truy vết: P1→AC-P1 · P2,P5→AC-P2 · giới hạn→AC-P3 · P4→AC-P4 · RLS→AC-P5 · quyền→AC-P6, AC-V4 · V1–V3→AC-V1, AC-V2 · V4→AC-V3 · N1–N4→AC-N1…AC-N4 · bộ tách→AC-V5. Bước code tương ứng: [plan code](../../../wip/2026-12-23-s9-code-plan.md).
 
+**Definition of Done (2026-12-23):**
+
+- [x] Ảnh Chi tiêu + Ghi chú (AC-P1…P6): test máy chủ/RLS đạt (S9-F), owner thử máy thật đạt.
+- [x] Nhập giọng nói Chi tiêu + Ghi chú (AC-V1…V5, AC-N1…N4): Jest đạt, owner thử máy thật đạt.
+- [x] Migration S9 đã chạy lên Supabase thật (S9-H, S9-J).
+- [x] i18n + `npm run typecheck && npm run lint && npm test` qua (AC-ALL).
+- [x] Thử trên máy thật (owner, 2026-12-23).
+
 ## 7. Câu hỏi cho owner
 
 **Owner đã chốt Q1–Q4 theo phương án A/B mặc định (2026-12-23)**; cột "Đề xuất" là phương án được chọn. Ghi lại để truy vết.
