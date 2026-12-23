@@ -15,8 +15,26 @@ Owner (2026-12-23): "ok" — làm sprint 9.
 
 ## Mục: Hàm spokenAmount
 Vai: dev
-- [ ] `app/src/lib/spokenAmount.ts`: "35 nghìn", "35k", "1 triệu 2", "coffee 35 thousand" → số tiền + phần chữ còn lại làm ghi chú
-- [ ] Đoán nhóm chi theo tên nhóm của user (hàm thuần, nhận danh sách nhóm)
-- [ ] Jest `app/src/__tests__/spokenAmount.test.ts` ≥ 21 câu + các rủi ro §3.4
-- [ ] typecheck + lint + test xanh
+- [x] `app/src/lib/spokenAmount.ts`: "35 nghìn", "35k", "1 triệu 2", "coffee 35 thousand" → số tiền + phần chữ còn lại làm ghi chú
+- [x] Đoán nhóm chi theo tên nhóm của user (hàm thuần, nhận danh sách nhóm)
+- [x] Jest `app/src/__tests__/spokenAmount.test.ts` ≥ 21 câu + các rủi ro §3.4
+- [x] typecheck + lint + test xanh
+### Kết quả
+- Thêm `app/src/lib/spokenAmount.ts`: `parseSpokenExpense(text, categories)` → `{amount, note, categoryId}` và `guessCategory`. Hàm thuần, không gọi mạng. Số bằng chữ VI/EN, `k/tr/củ/lít`, "rưỡi", số lẻ sau đơn vị, nhiều số trong câu (lấy cụm có đơn vị, cụm cuối).
+- Thêm `app/src/__tests__/spokenAmount.test.ts`: 46 test (40 câu mẫu §3.3/§3.4 + giới hạn + nhóm). typecheck, lint, 318 test đều xanh.
+- Quyết định tự chọn: số chữ không có chữ số và không có đơn vị ("đi chơi ba người") không tính là tiền; "2 xị" (không hỗ trợ) vẫn ra 2.000 vì luật "số < 1000 × 1000", không để trống như feasibility §3.4 — chấp nhận, người dùng sửa tay.
+- Kinh nghiệm: không có gì mới. Đã dọn: không có tiến trình/thư mục tạm (chỉ `app/node_modules` đã bị git bỏ qua).
+
 ### MR
+Title: feat(app): add spokenAmount parser for voice expense input
+
+Summary
+- Add `parseSpokenExpense` in `app/src/lib/spokenAmount.ts`: extracts the amount (VND) and note from a spoken sentence ("coffee 35 thousand", "1 triệu 2", "ba mươi nghìn", "1tr2", "25 triệu rưỡi") and guesses the category by name from the user's list.
+- Pure function, no network, not wired into any screen yet.
+
+Impact
+- New files only; existing code unchanged. Amounts outside 1..MAX_AMOUNT return null.
+
+Note
+- Tested: `app/src/__tests__/spokenAmount.test.ts` (46 cases from feasibility §3.3/§3.4); `npm run typecheck && npm run lint && npm test` all green (318 tests).
+- Known gap: unsupported slang ("2 xị") is read as 2.000 by the "number < 1000 means thousands" rule.
