@@ -56,7 +56,7 @@ Phụ thuộc: Phạm vi và luồng người dùng
 Vai: designer
 Phụ thuộc: Điều tra khả thi
 - [x] Mockup HTML `docs/specs/sprint-9/design/mockups.html`: form Chi tiêu có nút ảnh + mic, đang nghe, kết quả điền sẵn, lỗi quyền; Ghi chú có ảnh; xem ảnh lớn; VI + EN — 18 màn, nút VI/EN, commit `e38864b`
-- [ ] Mở mockup bằng trình duyệt, chụp màn kiểm không vỡ bố cục
+- [x] Mở mockup bằng trình duyệt, chụp màn kiểm không vỡ bố cục — Playwright 1400 px, chụp cả trang VI + EN; sửa 4 lỗi: nút VI/EN không chạy (trong `onclick`, `lang` trỏ vào `button.lang` → thêm `setLang()`), 4 khối hộp thoại/danh sách dựng 1 lần nên EN còn 13 chữ Việt (đổi thành hàm), "Thử lại" ở toast A6 xuống 2 dòng (`nowrap`), thẻ ghi chú C3 tràn mép phải (`minmax(0, 1fr)`). Đo lại: 18 màn, 0 phần tử tràn khung máy, 0 chữ Việt ở EN, 0 `undefined`
 - [ ] Viết plan code `wip/2026-12-23-s9-code-plan.md` (các bước, mỗi bước ≤ 1 ngày) — chỉ plan, chưa làm
 - [ ] Cập nhật dòng ở `wip/index.md` sang ✅ xong
 ### MR

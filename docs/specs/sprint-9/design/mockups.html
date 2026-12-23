@@ -53,7 +53,7 @@
   .btn-danger-solid { background: var(--error); color: #fff; }
   .card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); }
   .toast { position: absolute; left: 50%; transform: translateX(-50%); bottom: 80px; background: var(--text); color: #fff; font-size: 15px; padding: 10px 18px; border-radius: 999px; white-space: nowrap; display: flex; align-items: center; gap: 12px; z-index: 6; }
-  .toast .act { color: var(--mint); font-weight: 800; }
+  .toast .act { color: var(--mint); font-weight: 800; white-space: nowrap; flex-shrink: 0; }
   .topbar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; padding: 8px 12px; flex: none; }
   .topbar .back, .topbar .act { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--text); }
   .topbar svg { width: 24px; height: 24px; }
@@ -409,7 +409,7 @@
   .tool.hlt { color: var(--primary-dark); background: var(--primary-soft); border-radius: 12px; }
   .pmark { color: var(--muted); display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
   .pmark svg { width: 16px; height: 16px; }
-  .ncols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+  .ncols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 0 16px; }
   /* Viewer */
   .viewer { background: #111; color: #fff; }
   .vtop { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
@@ -631,9 +631,9 @@ const voiceBanner = (cls, msg) => `<div class="vbanner ${cls}">${cls === 'ok' ? 
 const dlg = (icon, cls, title, body, actions) => `<div class="scrim"><div class="dialog"><span class="dicon ${cls}">${icon}</span><h3>${title}</h3>${body ? `<p>${body}</p>` : '<div style="height:16px"></div>'}${actions}</div></div>`;
 const toast = (msg, act) => `<div class="toast" style="bottom:88px">${msg}${act ? `<span class="act">${act}</span>` : ''}</div>`;
 
-const sourcePicker = dlg(I.image, '', t('addPhoto'), '', `<div class="stack"><button class="btn btn-secondary">${I.camera}${t('take')}</button><button class="btn btn-secondary">${I.image}${t('lib')}</button><button class="btn" style="color:var(--muted)">${t('cancel')}</button></div>`);
-const camDenied = dlg(I.camera, 'warn', t('camT'), t('camB'), `<div class="actions"><button class="btn btn-secondary">${t('close')}</button><button class="btn btn-primary">${t('openSet')}</button></div>`);
-const micDenied = dlg(I.mic, 'warn', t('micT'), t('micB'), `<div class="actions"><button class="btn btn-secondary">${t('close')}</button><button class="btn btn-primary">${t('openSet')}</button></div>`);
+const sourcePicker = () => dlg(I.image, '', t('addPhoto'), '', `<div class="stack"><button class="btn btn-secondary">${I.camera}${t('take')}</button><button class="btn btn-secondary">${I.image}${t('lib')}</button><button class="btn" style="color:var(--muted)">${t('cancel')}</button></div>`);
+const camDenied = () => dlg(I.camera, 'warn', t('camT'), t('camB'), `<div class="actions"><button class="btn btn-secondary">${t('close')}</button><button class="btn btn-primary">${t('openSet')}</button></div>`);
+const micDenied = () => dlg(I.mic, 'warn', t('micT'), t('micB'), `<div class="actions"><button class="btn btn-secondary">${t('close')}</button><button class="btn btn-primary">${t('openSet')}</button></div>`);
 const listenSheet = (txt) => `<div class="scrim"><div class="dialog listen">
   <span class="pulse-mic">${I.mic}</span>
   <h3>${t('listening')}</h3>
@@ -652,7 +652,7 @@ const noteEditor = (photos) => `<div class="content">
 </div>`;
 
 // Lists with the "has photo" mark (P5): expense rows + note cards.
-const listsP5 = `<div class="content">
+const listsP5 = () => `<div class="content">
   <div class="screen-title">${t('expTitle')}</div>
   <div class="dhead"><b>${t('todayH')}</b><span>${money(645000)}</span></div>
   <div class="card" style="margin:0 16px">
@@ -675,10 +675,10 @@ const viewer = ({ idx = 1, err = false, confirm = false } = {}) => `<div class="
 const groups9 = () => [
   [lang === 'vi' ? 'A. Ảnh ở khoản chi (P1, P4)' : 'A. Photos on an expense (P1, P4)', [
     ['A1 Form có dòng Ảnh + nút mic', 'chưa có ảnh', expForm9({ amount: 0 })],
-    ['A2 Hộp chọn nguồn ảnh', 'giữa màn — design-system "Hộp chọn"', expForm9({ amount: 520000 }) + sourcePicker],
+    ['A2 Hộp chọn nguồn ảnh', 'giữa màn — design-system "Hộp chọn"', expForm9({ amount: 520000 }) + sourcePicker()],
     ['A3 Đã chọn 2 ảnh', 'ảnh 2 đang nén / chờ Lưu; × để bỏ', expForm9({ amount: 520000, photos: [['receipt'], ['cake', 'up']], noteTxt: t('super') })],
     ['A4 Đủ 3 ảnh', 'dòng Ảnh mờ, "Tối đa 3 ảnh" (AC-P3)', expForm9({ amount: 520000, photos: [['receipt'], ['cake'], ['board']], noteTxt: t('super') })],
-    ['A5 Từ chối quyền máy ảnh', 'AC-P6 — vẫn chọn từ thư viện được', expForm9({ amount: 520000 }) + camDenied],
+    ['A5 Từ chối quyền máy ảnh', 'AC-P6 — vẫn chọn từ thư viện được', expForm9({ amount: 520000 }) + camDenied()],
     ['A6 Lưu xong, tải ảnh lỗi', 'dấu ! trên ảnh, bấm để thử lại', expForm9({ amount: 520000, photos: [['receipt'], ['cake', 'err']], noteTxt: t('super'), toast: toast(t('upErr'), t('retry')) })],
   ]],
   [lang === 'vi' ? 'B. Nhập khoản chi bằng giọng nói (V1–V4)' : 'B. Voice input for an expense (V1–V4)', [
@@ -686,13 +686,13 @@ const groups9 = () => [
     ['B2 Đang nghe — chữ hiện dần', 'tự dừng sau 2 giây im lặng / 15 giây', expForm9({ amount: 0, catOn: '' }) + listenSheet(t('heardPart'))],
     ['B3 Điền sẵn', 'AC-V1 — viền nhấn ô đã điền, chưa lưu', expForm9({ amount: 35000, voice: { amount: true, cat: true, note: true }, catOn: 'coffee', noteTxt: lang === 'vi' ? 'cà phê' : 'coffee', banner: voiceBanner('ok', t('filled')) })],
     ['B4 Không nghe rõ số tiền', 'AC-V3 — Ghi chú được điền, Số tiền trống', expForm9({ amount: 0, voice: { note: true }, catOn: '', noteTxt: t('heard2'), err: t('noAmt') })],
-    ['B5 Từ chối quyền micro', 'AC-V4 — form vẫn nhập tay', expForm9({ amount: 0, catOn: '' }) + micDenied],
+    ['B5 Từ chối quyền micro', 'AC-V4 — form vẫn nhập tay', expForm9({ amount: 0, catOn: '' }) + micDenied()],
     ['B6 Không nghe thấy gì / mất mạng', 'toast, form giữ nguyên', expForm9({ amount: 0, catOn: '', toast: toast(t('silence')) })],
   ]],
   [lang === 'vi' ? 'C. Ảnh ở ghi chú + dấu có ảnh ở danh sách (P2, P5)' : 'C. Photos on a note + list mark (P2, P5)', [
     ['C1 Ghi chú có 2 ảnh', 'lưới 3 cột dưới nội dung; nút ảnh ở thanh dưới', noteEditor([['cake'], ['board']])],
     ['C2 Ghi chú — ảnh đang tải', 'sau khi bấm thêm ảnh', noteEditor([['cake'], ['board'], ['receipt', 'up']])],
-    ['C3 Dấu có ảnh ở danh sách', 'icon nhỏ, không tải ảnh ở danh sách', listsP5],
+    ['C3 Dấu có ảnh ở danh sách', 'icon nhỏ, không tải ảnh ở danh sách', listsP5()],
   ]],
   [lang === 'vi' ? 'D. Xem ảnh lớn (P3, P4)' : 'D. Photo viewer (P3, P4)', [
     ['D1 Xem ảnh lớn', 'vuốt trái/phải qua ảnh khác', viewer()],
@@ -701,8 +701,10 @@ const groups9 = () => [
   ]],
 ];
 
+// Inline handlers resolve `lang` to the button's own HTMLElement.lang, so go through a function.
+function setLang(l) { lang = l; document.documentElement.lang = l; render(); }
 function render() {
-  document.getElementById('lang').innerHTML = ['vi', 'en'].map((l) => `<button class="${l === lang ? 'on' : ''}" onclick="lang='${l}';render()">${l.toUpperCase()}</button>`).join('');
+  document.getElementById('lang').innerHTML = ['vi', 'en'].map((l) => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('');
   document.getElementById('root').innerHTML = groups9().map(([g, list]) => `<h2 class="group">${g}</h2><div class="grid">${list.map(([c, s, h]) => `<figure>${phone(h)}<figcaption>${c}<span>${s}</span></figcaption></figure>`).join('')}</div>`).join('');
 }
 render();
