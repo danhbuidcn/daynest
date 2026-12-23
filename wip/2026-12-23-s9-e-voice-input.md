@@ -56,16 +56,16 @@ Kinh nghiệm: không có gì mới.
 ### MR
 Title: feat(app): voice input in expense form and notes (mic button, listening dialog, spoken amount)
 
-## Summary
+Summary
 - Expense form: mic button next to Amount, "Listening" dialog (auto-stop after 2 s silence / 15 s), fills Amount / Category / Note via `parseSpokenExpense`; filled fields are highlighted, nothing is saved automatically.
 - Note editor: mic button in the toolbar; heard text is inserted at the caret (selection replaced) in the note body.
 - Shared code in `app/src/features/voice/` and `app/src/lib/voice.ts`; recognition language follows the app language (VI / EN) via `expo-speech-recognition`.
 - Errors handled: mic permission denied, nothing heard, offline, device unsupported (mic hidden).
 
-## Impact
+Impact
 - New dependency `expo-speech-recognition@58.2.0` + config plugin; Android manifest gains `RECORD_AUDIO`; removed `microphonePermission: false` from `expo-image-picker` (it stripped that permission).
 - No database change.
 
-## Note
+Note
 - Tested: `npm run typecheck`, `npm run lint` (0 errors), `npm test` (339 pass, 9 new in `voice.test.ts`).
 - Not tested on a device: needs a person speaking; owner to try ~20 spoken phrases on the APK.
