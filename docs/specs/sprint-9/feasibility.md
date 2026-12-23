@@ -1,234 +1,223 @@
-# Sprint 9 — Điều tra khả thi: ảnh + giọng nói
+# Sprint 9 — Điều tra khả thi: ảnh + nhập chi tiêu bằng giọng nói
 
-Thuộc: [Spec S9](index.md) · Việc: [wip](../../../wip/2026-12-23-photo-voice-mockup-feasibility.md) · Vai: Architect · Ngày: 2026-12-23
+Thuộc: [Sprint 9](index.md) · Ngày: 2026-12-23 · Vai: Architect
 
-**Kết luận:** khả thi cả 3 phần, không cần server mới, không tốn tiền dịch vụ ở giai đoạn đầu.
+**Kết luận: khả thi, không cần server mới, 0 đ/tháng ở quy mô hiện tại.** Rủi ro lớn nhất: dung lượng Storage 1 GB của gói Free (§1.3) — cần giới hạn mỗi user ngay từ đầu.
 
-| Phần | Khả thi | Cách chọn | Công | Rủi ro còn lại |
-| --- | --- | --- | --- | --- |
-| [1. Ảnh](#1-ảnh) | Có | 1 bucket riêng tư `attachments` + bảng `attachments`, nén 1280 px JPEG 0,7 | M (~4 ngày) | Hết 1 GB Storage gói Free khi ~6.000 ảnh ([Q4](index.md#7-câu-hỏi-cho-owner)) |
-| [2. Giọng nói](#2-giọng-nói) | Có | Nhận giọng có sẵn của máy qua `expo-speech-recognition` | M (~3 ngày) | Thư viện chưa ghi rõ hỗ trợ Expo SDK 57 → spike ngày đầu |
-| [3. Tách số tiền](#3-tách-số-tiền-từ-câu-nói) | Có | Hàm viết tay trong `app/src/lib/`, có test | S (~1,5 ngày) | Máy nghe sai chữ ("35" → "305") — không tự lưu, người dùng kiểm |
+| Phần | Khả thi? | Cách chọn | Ước công |
+| --- | --- | --- | --- |
+| Ảnh khoản chi + note (P1–P5) | Có | Supabase Storage, bucket riêng tư, bảng `attachments` | **M** (~4 ngày) |
+| Nhận giọng (V1–V2) | Có | Nhận giọng có sẵn của Android qua `expo-speech-recognition` | **S** (~1,5 ngày) |
+| Tách số tiền + điền form (V3–V4) | Có | Hàm thuần TS theo luật, có test Jest | **S** (~1,5 ngày) |
+| Tổng | | | **M–L** (~7 ngày + 1 ngày test máy thật) |
 
-Ước công cả sprint: ~9–10 ngày (chi tiết từng bước: [plan code](../../../wip/2026-12-23-s9-code-plan.md)).
+## 0. Yêu cầu phi chức năng (NFR) dùng để chọn
 
-## Yêu cầu phi chức năng (NFR)
-
-| Mục | Số | Nguồn |
+| NFR | Số | Nguồn |
 | --- | --- | --- |
-| Người dùng | 10.000 tổng, 100 cùng lúc | [traffic.md](../architecture/traffic.md) |
-| Ảnh / user / tháng | Giả định 10 (dùng đều) — 2.000 user dùng tính năng ảnh trong năm đầu | Giả định của đội |
-| Dung lượng 1 ảnh | ≤ 300 KB (đích ~150 KB) + ảnh nhỏ ~15 KB | AC-P1 |
-| Thời gian thêm 1 ảnh | Nén < 1 s trên máy tầm trung; tải lên < 3 s trên 4G | Giả định, đo ở bước spike |
-| Giọng nói → form | Điền form < 1 s sau khi nói xong (nhận giọng trên máy, không gọi server của mình) | V2 |
-| Ngân sách | 0 đ thêm ở gói Free; khi lên Pro: 25 USD/tháng (đã có trong [supabase-plans.md](../architecture/supabase-plans.md)) | Spec tổng |
-| Khả dụng | Theo Supabase (online-only, như hiện tại) | [Spec tổng](../index.md) |
+| Người dùng | ~10.000 tổng, 100 cùng lúc | [Spec tổng §3](../index.md#mục-tiêu-tải) |
+| Ngân sách | 0 đ/tháng (Supabase Free) tới khi có thu nhập (Pro S7) | Spec tổng |
+| Storage | 1 GB file · egress (tải xuống) 5 GB + 5 GB cache / tháng | [supabase.com/pricing](https://supabase.com/pricing) (xem 2026-12-23) |
+| Thời gian tải ảnh | ≤ 3 s / ảnh trên 4G (ảnh ≤ 300 KB) | Giả định |
+| Thời gian nghe → điền form | ≤ 1 s sau khi ngừng nói | Giả định |
+| Mạng | Online-only (đã có từ S6) | Spec tổng |
 
 ## 1. Ảnh
 
-### Hiện tại (đọc migration 2026-12-23)
+### 1.1 Hiện có (đọc code 2026-12-23)
 
-- Chưa có bảng nào lưu ảnh cho `expenses` hay `notes`. Chưa có cột ảnh.
-- Bucket có sẵn: `bug-reports` (riêng tư, ≤ 2 MB, chỉ `image/jpeg`, đường dẫn `<user_id>/<report_id>/<n>.jpg`, chỉ có policy insert) — [s5 migration](../../../supabase/migrations/20261013081057_s5_todo_cycle_bug_report.sql). `avatars` đã bỏ policy ở `20261009102301_drop_profile_edit.sql`.
-- Nén ảnh mẫu: [`bugReport/api.ts`](../../../app/src/features/bugReport/api.ts) (1600 px, JPEG 0,8).
-- Note **không** tự dọn thùng rác sau 30 ngày (không có cron nào trong migration). Chỉ xoá vĩnh viễn khi người dùng bấm. → Spec §4.1 "tự dọn sau 30 ngày" chưa có, không làm ở S9.
+- Bucket `bug-reports` riêng tư, đường dẫn `<user_id>/<report_id>/<n>.jpg`, giới hạn 2 MB, chỉ `image/jpeg` — [`s5 migration`](../../../supabase/migrations/20261013081057_s5_todo_cycle_bug_report.sql) dòng 226–237.
+- Nén ở [`bugReport/api.ts`](../../../app/src/features/bugReport/api.ts): `ImageManipulator`, cạnh dài ≤ 1600 px, JPEG 0,8.
+- Xoá file: **SQL không xoá được bảng `storage.objects`** (ghi chú ở [`drop_profile_edit.sql`](../../../supabase/migrations/20261009102301_drop_profile_edit.sql) dòng 24) → phải xoá qua Storage API.
+- Edge Function `delete-account` chỉ dọn bucket `bug-reports` ([`index.ts`](../../../supabase/functions/delete-account/index.ts) dòng 5) → phải thêm bucket mới.
+- Note: thùng rác bằng `deleted_at`, **không có tự dọn 30 ngày**; xoá vĩnh viễn = `notes.delete()` ([`notes/api.ts`](../../../app/src/features/notes/api.ts) dòng 135, 140). Spec S9 §4.1 nhắc "tự dọn sau 30 ngày" → chỉ áp dụng nếu sau này có.
+- `expenses` xoá theo `on delete cascade` khi xoá nhóm (`category_id`) → nếu chỉ dọn file ở app, xoá nhóm sẽ bỏ sót file (xem §1.5).
 
-### Phương án lưu
+### 1.2 Nén ảnh — đo thử
 
-| | A. **1 bucket `attachments` + bảng `attachments`** (chọn) | B. Cột `photo_paths text[]` trong `expenses` / `notes` | C. Lưu file ở Google Drive của user |
+Spike 2026-12-23: Python PIL, 4 ảnh thật 3840×2160 (tương đương ảnh camera 8 MP):
+
+| Ảnh gốc | 1600 px / q80 (như Báo lỗi) | **1280 px / q70** | 1024 px / q60 |
 | --- | --- | --- | --- |
-| Được | 1 chỗ cho cả khoản chi lẫn note; thêm ảnh ở 2 máy không đè nhau; giới hạn số ảnh bằng trigger; mở rộng cho Lịch sau này | Ít bảng, đọc 1 lần | 0 dung lượng Supabase |
-| Mất | Thêm 1 bảng + 1 query | Sửa ở 2 máy cùng lúc → ghi đè mảng, mất ảnh (vi phạm [conflicts.md](../architecture/conflicts.md)); không lưu được kích thước, thứ tự từng ảnh | Phải xin quyền Drive (chỉ user Google), thêm luồng OAuth; user không dùng Google thì không có ảnh |
-| Chi phí | Storage Supabase | Storage Supabase | 0 đ, nhưng ~5 ngày công thêm |
-| Hoàn tác | Xoá bảng + bucket bằng 1 migration | — | — |
+| Nhiều chi tiết, 3,6 MB | 447 KB | **233 KB** | 127 KB |
+| Người + nền, 3,6 MB | 261 KB | **132 KB** | 74 KB |
+| Ít chi tiết, 1,4 MB | 51 KB | **30 KB** | 19 KB |
+| Ít chi tiết, 0,8 MB | 75 KB | **41 KB** | 25 KB |
 
-Chọn **A** vì phải giữ quy tắc "sửa ở 2 máy không mất dữ liệu" (spec §5 dòng cuối) và tái dùng mẫu bucket riêng tư sẵn có.
+**Chọn 1280 px / JPEG 0,7**: chữ trên hoá đơn vẫn đọc được khi phóng to, mọi ảnh ≤ 300 KB (đạt AC-P1). Tính dung lượng với **150 KB/ảnh** (ảnh hoá đơn nhiều chữ, lấy dư). Ảnh nhỏ ở form/note: tạo thêm bản 256 px (~10 KB) để không tải ảnh lớn khi mở form → giảm egress.
 
-### Bảng `attachments` (chỉ thiết kế, chưa viết migration)
+### 1.3 Dung lượng với 10.000 user
 
-| Cột | Kiểu | Ghi chú |
-| --- | --- | --- |
-| `id` | uuid PK, `default gen_random_uuid()` | App tự tạo trước khi tải file (để đặt tên file) |
-| `user_id` | uuid, `default auth.uid()`, FK `auth.users` on delete cascade | RLS |
-| `expense_id` | uuid null, FK `expenses` on delete cascade | Đúng 1 trong 2 cột này khác null: `check (num_nonnulls(expense_id, note_id) = 1)` |
-| `note_id` | uuid null, FK `notes` on delete cascade | |
-| `path` | text not null | `<user_id>/<id>.jpg` |
-| `thumb_path` | text not null | `<user_id>/<id>_t.jpg` |
-| `width`, `height` | int not null | Để giữ chỗ đúng tỉ lệ khi ảnh chưa tải |
-| `bytes` | int not null | Cộng dung lượng theo user (Q4) |
-| `position` | smallint not null default 0 | Thứ tự hiển thị |
-| `created_at`, `updated_at` | timestamptz | Theo mẫu các bảng khác |
+1 GB ÷ (150 + 10) KB ≈ **6.500 ảnh cho cả app**.
 
-- Index: `(expense_id)`, `(note_id)`, `(user_id)`.
-- RLS: select/insert/update/delete khi `user_id = auth.uid() and session_active()` (giống mọi bảng khác).
-- Trigger `before insert`: đếm ảnh của cùng `expense_id` (≤ 3) / `note_id` (≤ 5) → vượt thì lỗi mã riêng → app báo "Tối đa 3 ảnh". Số tối đa để 1 chỗ trong SQL + 1 hằng trong `app/src/lib/` (chờ [Q1](index.md#7-câu-hỏi-cho-owner)).
-- Dấu "có ảnh" ở danh sách (P5): đọc thêm `attachments(count)` trong select danh sách (PostgREST nhúng quan hệ), không tải ảnh.
+| Kịch bản | Ảnh | Dung lượng | So 1 GB |
+| --- | --- | --- | --- |
+| 5 % user (500) dùng ảnh, mỗi người 10 ảnh | 5.000 | 0,8 GB | Sát ngưỡng |
+| 10 % user (1.000) × 20 ảnh | 20.000 | 3,2 GB | **Vượt 3 lần** |
+| 30 % user × 2 ảnh/tuần × 1 năm | 312.000 | 50 GB | Vượt 50 lần, cần Pro (100 GB) |
 
-### Bucket `attachments`
+Egress: mở 1 ảnh lớn = 150 KB → 5 GB/tháng ≈ 33.000 lần xem lớn; ảnh nhỏ 10 KB → 500.000 lần. Đủ nếu danh sách không tải ảnh (P5 chỉ hiện icon).
 
-- Riêng tư, `file_size_limit` = 1 MB, chỉ `image/jpeg`.
-- Policy select/insert/delete trên `storage.objects`: `bucket_id = 'attachments' and (storage.foldername(name))[1] = auth.uid()::text and session_active()` — như `bug-reports`, thêm select + delete.
-- Xem ảnh: `createSignedUrls` (hạn 1 giờ) cho cả hàng ảnh một lần; cache theo `id` trong React Query.
-- **Sửa spec:** AC-P1 đổi `expense-photos/<user_id>/…` → `attachments/<user_id>/<id>.jpg` (đã sửa ở [index.md](index.md#6-tiêu-chí-chấp-nhận)).
+**Kết luận:** gói Free chỉ đủ khi ít user dùng ảnh. Phải có **giới hạn mỗi user** (mặc định Q4-A: 100 ảnh ≈ 16 MB) và theo dõi dung lượng; đạt 800 MB → owner chọn Pro (25 USD/tháng, 100 GB) hoặc ảnh chỉ cho Pro. Giới hạn đọc từ `app_config` (bảng 1 dòng đã có từ S3, thêm cột `photos_per_expense`, `photos_per_note`, `photos_per_user`), không hằng cứng.
 
-### Luồng ghi và xoá
+### 1.4 Phương án lưu ảnh
 
-```text
-Lưu form → upsert expense/note (có id) → với mỗi ảnh mới:
-  upload <id>.jpg + <id>_t.jpg → insert attachments
-  lỗi → ảnh nhỏ có dấu !, [Thử lại] (spec §5)
-Xoá 1 ảnh → delete attachments row → storage.remove([path, thumb_path])
-Xoá khoản chi (sau 4 s Hoàn tác, S6) / xoá vĩnh viễn note
-  → app đọc path các ảnh → delete row cha (cascade xoá attachments) → storage.remove(paths)
+| | A. Supabase Storage + bảng `attachments` (**chọn**) | B. Cột `photos text[]` trong `expenses`/`notes` | C. Google Drive của user |
+| --- | --- | --- | --- |
+| Được | Theo mẫu `bug-reports` đã chạy; RLS theo user; đếm/giới hạn bằng SQL; 2 máy thêm ảnh cùng lúc không mất | Ít bảng, ít code | 0 dung lượng của mình (15 GB của user) |
+| Mất | Thêm 1 bảng + policy | Ghi đè khi sửa 2 máy (mất ảnh); khó giới hạn tổng/user; đổi 2 bảng cũ | Cần thêm scope Drive (Google duyệt lại app), tải chậm, user xoá file là hỏng |
+| Chi phí | 0 đ tới 1 GB | 0 đ tới 1 GB | 0 đ |
+| Rủi ro | Hết 1 GB (§1.3) | Mất dữ liệu khi sửa đồng thời | Duyệt OAuth lâu, phức tạp |
+| Hoàn tác | Xoá bảng + bucket (migration ngược) | Xoá cột | Gỡ scope |
+
+Chọn **A** vì đúng mẫu đã có, giữ được dữ liệu khi sửa 2 máy (spec tổng §Rủi ro) và giới hạn được dung lượng (NFR ngân sách).
+
+### 1.5 Thiết kế DB (chỉ thiết kế, chưa migration)
+
+Trước: chưa có bảng/bucket ảnh cho khoản chi, note. Sau:
+
+```sql
+create table public.attachments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  expense_id uuid references public.expenses (id) on delete cascade,
+  note_id uuid references public.notes (id) on delete cascade,
+  path text not null,            -- <user_id>/<attachment_id>.jpg trong bucket `attachments`
+  width int not null, height int not null,
+  bytes int not null check (bytes between 1 and 2097152),
+  created_at timestamptz not null default now(),
+  check (num_nonnulls(expense_id, note_id) = 1)
+);
+create index attachments_expense_idx on public.attachments (expense_id) where expense_id is not null;
+create index attachments_note_idx on public.attachments (note_id) where note_id is not null;
+create index attachments_user_idx on public.attachments (user_id);
+-- RLS: user_id = auth.uid() cho select/insert/delete (không update), như mọi bảng.
+-- Trigger before insert: đếm ảnh theo expense_id (≤ 3) / note_id (≤ 5) / user_id (≤ 100), đọc giới hạn từ app_config; vượt → raise 'attachment_limit'.
 ```
 
-- Supabase không cho xoá file bằng SQL trên `storage.objects` → không dùng trigger xoá file; app gọi Storage API.
-- File mồ côi (app chết giữa chừng): chấp nhận tạm (nợ kỹ thuật). Sau này: 1 script dọn file không có dòng `attachments` (so `storage.objects` với bảng), chạy tay mỗi tháng.
+- Bucket `attachments` riêng tư, `file_size_limit` 2 MB, `image/jpeg`; policy select/insert/delete khi `(storage.foldername(name))[1] = auth.uid()` (theo `avatars` cũ) + `session_active()` (theo `bug-reports`). Ảnh nhỏ: `<user_id>/<attachment_id>_t.jpg`.
+- Xem ảnh: `createSignedUrl(path, 3600)` — không mở bucket công khai.
+- **Xoá file** (SQL không xoá được object): xoá dòng `attachments` bằng cascade, còn file dọn bằng 2 cách:
+  1. App: khi xoá ảnh/khoản chi/note, gọi `storage.remove([...])` trước rồi mới xoá dòng.
+  2. Lưới an toàn: bảng `attachment_deletes(path, deleted_at)` ghi bởi trigger `after delete on attachments`; Edge Function chạy tay/định kỳ đọc bảng này và xoá file sót (trường hợp xoá nhóm chi tiêu cascade, mất mạng giữa chừng). Không có job định kỳ → AC-P4 vẫn đạt nhờ cách 1; cách 2 có thể để sau S9 nếu thiếu thời gian.
+- `delete-account`: thêm bucket `attachments` vào danh sách dọn.
+- Test RLS (AC-P5) + test tải theo quy tắc mỗi sprint: seed 10.000 user × 3 ảnh dòng DB (~200 B/dòng ≈ 6 MB DB).
 
-### Nén ảnh và dung lượng
+### 1.6 Luồng dữ liệu (module)
 
-| Kích thước | Ước dung lượng | Đọc được hoá đơn? |
-| --- | --- | --- |
-| 1600 px, JPEG 0,8 (như Báo lỗi) | ~250–350 KB | Rõ |
-| **1280 px, JPEG 0,7** (chọn) | **~120–180 KB** | Rõ chữ in hoá đơn |
-| 1024 px, JPEG 0,6 | ~70–100 KB | Chữ nhỏ bị nhoè |
-| Ảnh nhỏ 320 px, JPEG 0,6 | ~15 KB | Chỉ để xem hàng ảnh |
+```text
+features/attachments/
+  pick.ts      expo-image-picker (camera | thư viện) → uri
+  compress.ts  expo-image-manipulator → 1280 px q0.7 + 256 px thumb
+  api.ts       upload(entity, id, files) · list(entity, id) · remove(ids) · signedUrl(path)
+  PhotoRow.tsx · PhotoViewer.tsx (dùng chung form chi tiêu + note)
+```
 
-Số trên là ước (ảnh điện thoại 12 MP, chụp hoá đơn); đo thật ở bước spike đầu plan code và ghi lại.
-
-| Kịch bản | Mỗi tháng thêm | Hết 1 GB (Free) sau | Ghi chú |
-| --- | --- | --- | --- |
-| 1 ảnh ≈ 165 KB (ảnh + ảnh nhỏ) | — | ~6.000 ảnh | |
-| 2.000 user × 10 ảnh | ~3,3 GB | < 1 tháng | Cần Pro (100 GB gồm sẵn) |
-| 10.000 user × 10 ảnh | ~16,5 GB | — | Pro: 100 GB đủ ~6 tháng, sau đó 0,0213 USD/GB → ~0,35 USD/tháng mỗi 16,5 GB thêm |
-| Egress: mỗi lần mở 1 khoản chi có 3 ảnh lớn | ~0,5 MB | Free 5 GB ≈ 10.000 lần xem | Ảnh nhỏ ở form, ảnh lớn chỉ khi bấm |
-
-→ Gói Free chỉ đủ thử nghiệm và vài trăm user dùng ảnh. Cần owner chọn ở [Q4](index.md#7-câu-hỏi-cho-owner) trước khi mở cho tất cả. Đề xuất đặt giới hạn mỗi user (ví dụ 100 MB, cộng `bytes`) và theo dõi tổng dung lượng trong Supabase Dashboard → Usage hằng tuần.
-
-### Bảo mật, dữ liệu cá nhân
-
-- Ảnh hoá đơn có thể có tên, số thẻ → bucket riêng tư, URL ký có hạn, không bao giờ public.
-- Xoá tài khoản → `auth.users` cascade xoá dòng; file cần xoá theo thư mục `<user_id>/` (thêm vào luồng xoá tài khoản nếu có, ghi vào plan code).
-- `expo-image-manipulator` xuất JPEG mới → bỏ dữ liệu EXIF (vị trí GPS) của ảnh gốc.
+Lỗi: `attachment_limit` → "Tối đa 3 ảnh"; upload lỗi → giữ uri cục bộ, dấu ! + Thử lại (spec §5); camera bị từ chối → `Linking.openSettings()`.
 
 ## 2. Giọng nói
 
-### So sánh
+### 2.1 So sánh 3 cách
 
-| | A. **Nhận giọng của máy** — `expo-speech-recognition` (chọn) | B. Dịch vụ đám mây trả theo phút (Google STT v2, OpenAI `gpt-4o-mini-transcribe`) | C. Ghi âm → LLM (Claude/GPT) tách luôn số tiền | D. Whisper chạy trên máy (`whisper.rn`) |
-| --- | --- | --- | --- | --- |
-| Tiếng Việt | Tốt — dùng Google trên Android, Apple trên iOS | Tốt | Tốt (qua bước chép lời) | Trung bình với model nhỏ; model lớn quá nặng cho điện thoại |
-| Giá | 0 đ | Google 0,016 USD/phút; OpenAI ~0,003 USD/phút → 10.000 phút/tháng ≈ 160 USD / ~30 USD | Như B + tiền LLM | 0 đ |
-| Cần mạng | Có (mặc định); offline được nếu máy có gói tiếng Việt (`requiresOnDeviceRecognition`) | Có | Có | Không |
-| Cần server của mình | Không | Có — không được để khoá API trong app → cần Edge Function/Go API | Có | Không |
-| Expo | Có config plugin, cần dev build (app đã dùng prebuild) | Chỉ ghi âm (`expo-audio`) | Như B | Thư viện native, app nặng thêm ~75–500 MB model |
-| Chữ hiện dần khi nói | Có (`interimResults`) | Không (gửi sau khi nói xong) | Không | Không |
-| Riêng tư | Âm thanh gửi tới Google/Apple như bàn phím giọng nói | Âm thanh qua server mình + bên thứ ba | Như B | Không rời máy |
-| Công | M (~3 ngày) | L (~6 ngày: server, khoá, quota) | L | L + rủi ro dung lượng app |
+| Tiêu chí | A. Nhận giọng của máy — `expo-speech-recognition` (**chọn**) | B. Dịch vụ đám mây (Google Cloud STT / OpenAI transcribe) | C. Ghi âm → Claude/LLM nghe + tách luôn |
+| --- | --- | --- | --- |
+| Tiếng Việt | Tốt (dịch vụ Google trên Android, `vi-VN`) | Tốt | Tốt cho tách ý; nghe tiếng Việt kém hơn STT chuyên dụng |
+| Giá | **0 đ** | Google STT v2 ~0,016 USD/phút; OpenAI gpt-4o-mini-transcribe ~0,003 USD/phút | Theo token, đắt nhất trong 3 |
+| Ví dụ 10.000 user × 3 lần/ngày × 5 s | 0 đ | ~2.500 phút/ngày → 225–1.200 USD/tháng (theo giá trên) | Cao hơn B |
+| Cần mạng | Có (trừ khi máy có gói offline `vi-VN`, Android 13+) | Có | Có |
+| Cần server | Không | **Có** (giữ khoá API, không đặt khoá trong app) — GĐ1 không có Go server | **Có** |
+| Expo | Có config plugin, cần dev build (`expo prebuild` — đã dùng) | Chỉ cần ghi âm (`expo-audio`) + gọi server | Như B |
+| Chữ hiện dần khi nói | Có (`interimResults`) | Không (gửi xong mới có) | Không |
+| Quyền riêng tư | Âm thanh qua dịch vụ Google của máy (như bàn phím giọng nói) | Âm thanh qua server mình + bên thứ ba | Như B |
+| Rủi ro | Máy không có dịch vụ Google (máy Trung Quốc, Huawei) → ẩn mic | Hoá đơn tăng theo user; cần Edge Function + chống lạm dụng | Như B, độ trễ lớn (2–4 s) |
+| Hoàn tác | Gỡ thư viện + plugin | Xoá Edge Function | Như B |
 
-Ước phút: 2.000 user × 2 câu/ngày × 5 giây × 30 ngày ≈ 10.000 phút/tháng.
+Chọn **A**: đạt NFR ngân sách 0 đ, không cần server (spec tổng GĐ1 không có Go), có chữ hiện dần (V2). B/C để dành cho Q3-C (chỉ Pro) nếu sau này A nhận sai nhiều.
 
-Chọn **A** vì 0 đ, không cần server (đúng quy tắc "không server riêng" ở [traffic.md](../architecture/traffic.md)), có chữ hiện dần cho tấm "Đang nghe" (V2). B/C chỉ xét lại nếu owner muốn đọc hoá đơn từ ảnh ([Q2](index.md#7-câu-hỏi-cho-owner)) — khi đó dùng chung Go API đã có trong lộ trình "Sau GĐ1".
+### 2.2 Chi tiết cách A
 
-### Cách dùng (thiết kế cho DEV)
-
-- Thư viện `expo-speech-recognition` (MIT). Thêm vào `plugins` của `app.config.ts` với câu xin quyền micro VI/EN; `app.config.ts` đang khai `permissions` tường minh → thêm `RECORD_AUDIO` (và `CAMERA` cho phần ảnh).
-- Gọi `start({ lang: 'vi-VN' | 'en-US', interimResults: true, contextualStrings: [tên các nhóm chi tiêu, "nghìn", "triệu"] })`.
-- Dừng: sự kiện `end` (máy tự dừng khi im lặng), hoặc bấm Xong → `stop()`; quá 15 s → `abort()` + báo "Chưa nghe thấy gì".
-- Module `app/src/features/expenses/voice/`: hook `useVoiceInput()` trả `{ state: 'idle'|'listening'|'error', transcript, start, stop, cancel }`. Lỗi map sang câu chữ §5 spec: `not-allowed` → hộp quyền micro; `network` → toast mất mạng; `no-speech`/`speech-timeout` → "Chưa nghe thấy gì"; `language-not-supported`/`service-not-allowed` → toast "Máy này chưa hỗ trợ…" + ẩn nút mic.
-- Kiểm `isRecognitionAvailable()` khi mở form; `false` → không hiện nút mic.
-
-### Rủi ro và cách kiểm
-
-| Rủi ro | Mức | Cách kiểm / giảm |
-| --- | --- | --- |
-| Thư viện chưa ghi rõ chạy với Expo SDK 57 | Cao | Bước 1 plan code: cài, `npm run release`, nói thử trên máy thật. Hỏng → phương án dự phòng: gọi intent nhận giọng của Android (`RecognizerIntent`) qua module nhỏ tự viết (mất chữ hiện dần), ~1 ngày thêm |
-| Android ≤ 12: `getSupportedLocales()` trả rỗng, `continuous` không chạy | Trung bình | Không dùng 2 thứ này; câu ngắn nên không cần `continuous` |
-| Máy không có Google app / dịch vụ nhận giọng (máy Trung Quốc không GMS) | Thấp | `isRecognitionAvailable()` → ẩn mic |
-| Chữ máy trả về khác dự đoán ("35.000 đồng" thay vì "35 nghìn") | Trung bình | Bộ tách §3 hiểu cả hai; ghi 20 câu nói thật vào test ở bước spike |
+- Thư viện `expo-speech-recognition` (jamsch), hỗ trợ Expo config plugin: thêm `["expo-speech-recognition", { microphonePermission, speechRecognitionPermission, androidSpeechServicePackages: ["com.google.android.googlequicksearchbox"] }]` vào `app.json` (Context7 `/jamsch/expo-speech-recognition`, xem 2026-12-23). Giấy phép: MIT — kiểm lại `package.json` của thư viện khi cài.
+- Gọi: `isRecognitionAvailable()` khi mở form → không có thì ẩn mic (spec §5). `start({ lang: 'vi-VN' | 'en-US', interimResults: true, continuous: false })`; sự kiện `result` → hiện chữ; `end` → gọi `parseSpokenExpense()`.
+- Tự dừng: Android tự dừng khi im lặng; app thêm hẹn giờ 15 s → `stop()`.
+- `getSupportedLocales()` trả mảng rỗng ở Android ≤ 12 → không dựa vào nó để quyết định ẩn mic, chỉ dùng `isRecognitionAvailable()`.
+- Offline: `androidTriggerOfflineModelDownload` (Android 13+) — **không dùng ở S9** (app online-only).
+- Spike trên máy thật **chưa làm** (việc này chỉ điều tra, không build) → bước đầu của plan code là spike 0,5 ngày: nói 20 câu mẫu §3 trên máy Android thật, ghi chữ máy nghe được.
 
 ## 3. Tách số tiền từ câu nói
 
-### Phương án
+### 3.1 Vấn đề
 
-| | A. **Hàm viết tay** `parseSpokenExpense()` trong `app/src/lib/expenses/` (chọn) | B. Gửi câu cho LLM (Claude) trả JSON | C. Dùng thư viện chữ → số có sẵn |
+Chữ máy trả về không cố định: "35 nghìn", "35.000", "35000 đồng", "ba mươi lăm nghìn", "35k", "1 triệu 2", "1,2 triệu", "một triệu rưỡi". `parseAmount` hiện có chỉ lấy chữ số → "1 triệu 2" thành 12.
+
+### 3.2 Phương án
+
+| | A. Hàm luật thuần TS trong `app/src/lib/` (**chọn**) | B. Gửi chữ cho Claude/LLM tách | C. Thư viện số-thành-chữ có sẵn |
 | --- | --- | --- | --- |
-| Được | 0 đ, không mạng, < 1 ms, test Jest được | Hiểu câu lạ, đoán nhóm thông minh | Ít code |
-| Mất | Phải liệt kê cách nói; câu lạ → trống số tiền (V4) | Cần server + khoá API, tốn tiền, chậm 1–2 s | Không tìm thấy thư viện cho tiếng Việt "1 triệu 2", "35k" |
-| Hoàn tác | Thay hàm | — | — |
+| Được | 0 đ, chạy ngay trên máy (< 1 ms), test Jest được | Hiểu câu lạ, đoán nhóm tốt | Ít code |
+| Mất | Phải tự gom luật, câu lạ trả về trống | Cần server + tiền + mạng, trễ 1–2 s | Không thấy thư viện npm phổ biến cho tiếng Việt + "k/củ/lít"; tiếng Anh có `words-to-numbers` nhưng không đủ "1 million 2" |
+| Rủi ro | Bỏ sót cách nói → V4 (nhập tay) | Chi phí, quyền riêng tư | Phụ thuộc gói ít người dùng |
 
-Chọn **A**: câu nói chi tiêu ngắn, theo mẫu "<việc> <số> <đơn vị>"; spike bên dưới đạt 40/40 câu.
+### 3.3 Đo thử phương án A
 
-### Quy tắc
+Spike 2026-12-23 (`node parse.mjs`, ~40 dòng JS, đã xoá sau khi đo): **21/21 câu đúng**, gồm:
 
-1. Bỏ chữ tiền tệ: "đồng", "dong", "VND", "₫", "dollar".
-2. Gộp số có dấu nghìn: "45.000", "20,000" → 45000, 20000. "1.5", "1,5" → 1,5.
-3. Tách dính: "50k" → "50 k", "1tr2" → "1 tr 2".
-4. Đơn vị: nghìn/ngàn/k/thousand = ×1.000 · triệu/tr/củ/m/million = ×1.000.000 · tỷ/tỉ/billion = ×10⁹ · lít (tiếng lóng = 100.000) · "trăm"/"hundred" = ×100 trước đơn vị.
-5. Chuỗi tiền: `SỐ [trăm] ĐƠN_VỊ (SỐ [trăm] ĐƠN_VỊ)* [SỐ_LẺ | rưỡi]`. Số lẻ sau đơn vị theo vị trí: "1 triệu 2" = 1,2 triệu; "1 triệu 05" = 1,05 triệu; "rưỡi" = +½ đơn vị.
-6. Nhiều chuỗi → lấy **chuỗi có đơn vị cuối cùng** ("tiền điện tháng 12 800 nghìn" → 800.000; "2 vé 90 nghìn" → 90.000).
-7. Không có đơn vị → lấy số cuối; số < 1.000 hiểu là nghìn ("phở 50" → 50.000) — cách nói VND thường gặp.
-8. Kết quả ngoài `1 … MAX_AMOUNT` (100 tỷ) → trống (V4/§5).
-9. Ghi chú = câu nói bỏ chuỗi tiền. Nhóm = nhóm có tên nằm trong ghi chú (không dấu, không phân biệt hoa thường), ưu tiên tên dài nhất; không khớp → giữ nhóm đang chọn.
-
-### Spike (2026-12-23)
-
-Bản thử 32 dòng JavaScript, chạy `node test.mjs` với 40 câu VI + EN:
-
-```text
-$ node test.mjs
-40/40 đúng
-cà phê 35 nghìn → {"amount":35000,"note":"cà phê"}
-tiền nhà 1 triệu 2 → {"amount":1200000,"note":"tiền nhà"}
-vé xem phim 2 vé 90 nghìn → {"amount":90000,"note":"vé xem phim 2 vé"}
-mua sách → {"amount":null,"note":"mua sách"}
-```
-
-Lần chạy đầu 33/40: sai ở "20,000 dong", "2 trăm nghìn", "1tr2", "tháng 12 800 nghìn", "1 triệu 250 nghìn" → đã thêm quy tắc 2, 3, 5, 6. Bản thử không đưa vào repo; DEV viết lại theo quy tắc trên kèm 40 câu làm test (AC-V5).
-
-Danh sách câu test (giữ cho Jest):
-
-| Câu | Số tiền | Câu | Số tiền |
-| --- | --- | --- | --- |
-| cà phê 35 nghìn | 35.000 | đổ xăng 50k | 50.000 |
-| tiền nhà 1 triệu 2 | 1.200.000 | ăn trưa 45.000 đồng | 45.000 |
-| coffee 35 thousand | 35.000 | mua sách | (trống) |
-| taxi 120 ngàn | 120.000 | điện 1 triệu 250 nghìn | 1.250.000 |
-| học phí 5 triệu | 5.000.000 | xe máy 25 triệu rưỡi | 25.500.000 |
-| vàng 1 tỷ 2 | 1.200.000.000 | bún 30k | 30.000 |
-| bánh mì 15 nghìn đồng | 15.000 | grab 1.5 triệu | 1.500.000 |
-| lunch 45k | 45.000 | rent 5 million | 5.000.000 |
-| snacks 20,000 dong | 20.000 | sữa 2 trăm nghìn | 200.000 |
-| trà sữa 2 lít 5 | 250.000 | internet 220000 | 220.000 |
-| thuốc 1 triệu 05 | 1.050.000 | quà 3 củ | 3.000.000 |
-| xăng 100 nghìn | 100.000 | cắt tóc 80k | 80.000 |
-| đi chợ 350 nghìn | 350.000 | vé xem phim 2 vé 90 nghìn | 90.000 |
-| parking 5k | 5.000 | book 150 thousand | 150.000 |
-| điện thoại 12 triệu 990 nghìn | 12.990.000 | phở 50 | 50.000 |
-| nước 10 ngàn | 10.000 | sách 1tr2 | 1.200.000 |
-| gas 500k | 500.000 | siêu thị 520.000 | 520.000 |
-| bảo hiểm 2.500.000 đồng | 2.500.000 | ăn tối 1 trăm rưỡi nghìn | 150.000 |
-| groceries 300 thousand dong | 300.000 | tiền điện tháng 12 800 nghìn | 800.000 |
-| mua áo 450 nghìn | 450.000 | gửi xe 3 nghìn | 3.000 |
-
-### Rủi ro
-
-- Máy nghe sai số ("35" → "305", "năm" ↔ "lăm") → không sửa được bằng hàm; giảm bằng viền nhấn + "Vui lòng kiểm tra trước khi lưu", không tự lưu.
-- Số đọc bằng chữ ("ba mươi lăm nghìn"): máy nhận giọng thường trả chữ số, nên S9 không đọc số bằng chữ; nếu spike trên máy thật thấy trả chữ → thêm bảng từ số (một…chín, mười, mươi) ~0,5 ngày.
-- "phở 50" có thể là 50 đồng thật? Không thực tế với VND → chấp nhận quy tắc 7.
-
-## Theo dõi vận hành
-
-| Theo dõi | Ở đâu | Ngưỡng |
+| Câu | Số tiền | Ghi chú |
 | --- | --- | --- |
-| Tổng Storage | Supabase Dashboard → Usage | 800 MB (Free) → báo owner (Q4) |
-| Egress | Dashboard → Usage | 4 GB/tháng (Free) |
-| Tải ảnh lỗi | Báo lỗi trong app (S5) + toast [Thử lại] | Người dùng báo |
-| Nhận giọng không ra số | Không gửi gì lên server (riêng tư); kiểm bằng test câu mẫu | — |
+| cà phê 35 nghìn · bánh mì 20 ngàn · đổ xăng 50k | 35.000 · 20.000 · 50.000 | phần chữ còn lại |
+| tiền nhà 1 triệu 2 · học phí 3 triệu 500 · 1 triệu rưỡi tiền điện | 1.200.000 · 3.500.000 · 1.500.000 | |
+| ăn trưa 45.000 đồng · grab 1.250.000 | 45.000 · 1.250.000 | |
+| ăn sáng ba mươi nghìn · phở năm mươi lăm nghìn | 30.000 · 55.000 | |
+| quà 2 củ · trà sữa 2 lít · taxi 2 trăm nghìn | 2.000.000 · 200.000 · 200.000 | |
+| coffee 35 thousand · groceries 1 million 2 | 35.000 · 1.200.000 | |
+| cà phê 35 (không đơn vị) | 35.000 | luật: số < 1000 không đơn vị → × 1000 |
+| mua sách | trống | "mua sách" → V4 |
 
-## Nguồn (tra 2026-12-23)
+Spike lần 2 (2026-12-23, bản khác, 32 dòng JS, đã xoá): **40/40 câu** chữ số. Lần chạy đầu 33/40, sai ở các câu dưới → thêm vào bộ test Jest (AC-V5):
 
-- Supabase giá, Storage/egress gói Free: https://supabase.com/pricing , https://supabase.com/kb/faqs/platform/egress-cost
-- Google Cloud Speech-to-Text v2 giá: https://cloud.google.com/speech-to-text/pricing
-- OpenAI `gpt-4o-mini-transcribe`: https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe.md , giá ước của bên thứ ba: https://www.economize.cloud/resources/open-ai/pricing/gpt-4o-mini-transcribe/
-- `expo-speech-recognition` (tài liệu qua context7 `/jamsch/expo-speech-recognition`): https://github.com/jamsch/expo-speech-recognition
+| Câu | Số tiền đúng | Luật cần |
+| --- | --- | --- |
+| tiền điện tháng 12 800 nghìn · vé xem phim 2 vé 90 nghìn | 800.000 · 90.000 | Nhiều số → lấy cụm **có đơn vị** (cụm cuối), không lấy số đầu |
+| điện 1 triệu 250 nghìn · điện thoại 12 triệu 990 nghìn | 1.250.000 · 12.990.000 | Đọc liền nhiều đơn vị, không cắt giữa chừng |
+| sách 1tr2 · thuốc 1 triệu 05 | 1.200.000 · 1.050.000 | Tách chữ dính số; số lẻ tính theo số chữ số ("05" = 0,05 triệu) |
+| snacks 20,000 dong · grab 1.5 triệu | 20.000 · 1.500.000 | Dấu phẩy/chấm + 3 chữ số = nghìn; còn lại = thập phân |
+| xe máy 25 triệu rưỡi · ăn tối 1 trăm rưỡi nghìn | 25.500.000 · 150.000 | "rưỡi" sau đơn vị hoặc sau "trăm" |
+
+Luật chính:
+
+1. Chuẩn hoá: chữ thường, NFC, bỏ dấu chấm/phẩy nghìn (`1.250.000` → `1250000`), tách `50k` → `50 k`.
+2. Tìm cụm số đầu tiên: chữ số hoặc số bằng chữ (`một…chín`, `mười`, `mươi`, `lăm`, `mốt`, `tư`; EN `one…ninety`).
+3. Đơn vị: `nghìn/ngàn/k/thousand` = 10³, `triệu/củ/tr/million` = 10⁶, `tỷ/tỉ` = 10⁹, `trăm/hundred` = 10², `lít` = 10⁵ (tiếng lóng), `rưỡi/half` = ½ đơn vị trước.
+4. Số lẻ sau đơn vị lớn: "1 triệu 2" → 2 là trăm nghìn; "3 triệu 500" → 500 nghìn.
+5. Bỏ `đồng/đ/vnd`. Phần chữ còn lại → Ghi chú (≤ 200 ký tự, như cột `note`).
+6. Nhóm: so Ghi chú với tên nhóm của user (bỏ dấu, chứa nhau) → khớp đúng 1 nhóm thì chọn, không thì để trống.
+7. Ngoài `1…MAX_AMOUNT` → trả về trống (spec §5).
+
+API: `parseSpokenExpense(text: string, categories: {id, name}[]): { amount: number | null; note: string; categoryId: string | null }` ở `app/src/lib/spokenAmount.ts`, test `app/src/__tests__/spokenAmount.test.ts` ≥ 40 câu (AC-V5).
+
+### 3.4 Rủi ro còn lại
+
+| Rủi ro | Ví dụ | Giảm bằng |
+| --- | --- | --- |
+| Máy nghe sai số | "35" → "305" | Không tự lưu, viền nhấn ô đã điền (V3) |
+| Nhiều số trong câu | "2 cốc cà phê 70 nghìn" → lấy 2 | Ưu tiên cụm có đơn vị tiền (cụm cuối nếu nhiều); không có mới lấy số đầu. Thêm vào test |
+| Số < 1000 là thật | "gửi xe 5" (ý 5.000) đúng; "tip 500" (ý 500 đ) sai → 500.000 | Quy ước VN hay nói tắt nghìn; người dùng sửa tay |
+| Tiếng lóng mới | "2 xị" (200 đ… hay 200 nghìn?) | Không hỗ trợ ở S9, trả về trống (V4) |
+| Câu tiếng Anh có "k" kiểu USD | "coffee 5 dollars" | App chỉ dùng VND; bỏ "dollars", ra 5.000 — chấp nhận, ghi vào test |
+
+## 4. Vận hành
+
+| Theo dõi | Cách | Ngưỡng |
+| --- | --- | --- |
+| Dung lượng Storage | Supabase Dashboard → Usage; hoặc `select sum(bytes) from attachments` | 800 MB → báo owner (Q4) |
+| Egress | Dashboard → Usage | 4 GB/tháng |
+| File sót | `select count(*) from attachment_deletes` | > 0 sau khi chạy dọn |
+| Nhận giọng sai | Chưa đo tự động; xem góp ý từ Báo lỗi | — |
+
+Chi phí vận hành/tháng: **0 đ** tới khi chạm 1 GB Storage. Bảo mật: bucket riêng tư + RLS + signed URL 1 giờ; không gửi âm thanh qua server mình; quyền camera/micro chỉ xin khi bấm nút.
+
+## 5. Nguồn
+
+- Supabase pricing (Free 1 GB file storage, 5 GB egress + 5 GB cached egress): https://supabase.com/pricing , https://supabase.com/changelog/38119-3x-cheaper-egress-for-cache-hits — xem 2026-12-23.
+- Google Cloud Speech-to-Text pricing (v2 standard ~0,016 USD/phút; trang cache khác nhau, cần xem lại khi chọn): https://cloud.google.com/speech-to-text/pricing — xem 2026-12-23.
+- OpenAI gpt-4o-mini-transcribe (~0,003 USD/phút theo giá lúc ra mắt): https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe , https://www.neowin.net/news/openai-announces-next-generation-audio-models-to-power-voice-agents/ — xem 2026-12-23.
+- `expo-speech-recognition`: Context7 `/jamsch/expo-speech-recognition` (README, API `getSupportedLocales`, config plugin) — xem 2026-12-23.
