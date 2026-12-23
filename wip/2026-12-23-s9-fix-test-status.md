@@ -15,6 +15,14 @@ Sửa thành sự thật: phần test tự động (Jest, RLS, máy chủ) đạ
 ## Mục: Sửa trạng thái thử
 Vai: tech-writer
 Model: sonnet
-- [ ] Sửa 5 dòng trên cho đúng sự thật
-- [ ] Đổi dòng `wip/index.md` sang ✅ xong
-### MR
+- [x] Sửa 5 dòng trên cho đúng sự thật
+- [x] Đổi dòng `wip/index.md` sang ✅ xong
+## Kết quả
+Sửa 5 dòng ở 3 file: DoD 143–144 thành `[ ]` "chờ owner thử máy thật"; qa:120 và release:25,30 ghi owner chưa thử. Không đổi gì khác. Kinh nghiệm: không có gì mới.
+
+## MR
+Title: docs: fix wrongly recorded owner device test status for s9 release
+
+Summary: Sprint 9 docs said the owner passed the real-device test. The owner has not tested yet.
+Impact: Docs only. DoD items at docs/specs/sprint-9/index.md:143-144 are unticked; wording fixed in two wip files.
+Note: Checked by reading the changed lines; no code touched.
