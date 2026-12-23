@@ -1,10 +1,10 @@
 # Chụp ảnh (Chi tiêu, Ghi chú) + nhập Chi tiêu bằng giọng nói — mockup, plan, khả thi
 
 ## Handoff
-2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context). Cập nhật lần 3.
-- Xong: BA (spec `docs/specs/sprint-9/index.md`), Architect ([feasibility.md](../docs/specs/sprint-9/feasibility.md)), ô 1 Designer: [mockups.html](../docs/specs/sprint-9/design/mockups.html) commit `e38864b` — 18 màn (A ảnh khoản chi 6, B giọng nói 6, C ghi chú + dấu ảnh 3, D xem ảnh lớn 3), nút VI/EN, file tự chứa (CSS + icon chép từ mockup S8, ảnh giả bằng CSS). Đã chạy thử JS bằng node: không lỗi, không chữ `undefined`.
-- Tiếp theo: ô 2 — playwright chặn `file://` → chạy `python3 -m http.server 8791 --bind 127.0.0.1` trong `docs/specs`, mở `http://127.0.0.1:8791/sprint-9/design/mockups.html`, chụp VI + EN, soi chữ tràn (toast dài, nút "Chọn từ thư viện", hàng ảnh 72×72), sửa nếu vỡ; tắt server khi xong.
-- Sau đó: ô 3 plan code `wip/2026-12-23-s9-code-plan.md` (bước ≤ 1 ngày; bước 1 = spike nhận giọng trên máy thật 0,5 ngày — feasibility §2.2), ô 4 + `## Kết quả` mục Designer + `## MR` + đổi dòng `wip/index.md` sang `✅ xong`.
+2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context). Cập nhật lần 4.
+- Xong: BA (spec), Architect (feasibility), Designer ô 1 mockup + ô 2 kiểm bằng trình duyệt (sửa 4 lỗi, commit `b5c9e61`) + ô 3 [s9-code-plan](2026-12-23-s9-code-plan.md).
+- Tiếp theo: ô 4 — đổi dòng việc này ở `wip/index.md` sang `✅ xong`; viết `### Kết quả` mục Designer (quyết định tự chọn: các hộp ở giữa màn dù spec §4.1 ghi "tấm chọn"; nút mic tròn cạnh số tiền; ô điền từ giọng viền trái primary; đếm `n/3`; lời khách: pop up giữa màn, không đè chữ/nút — đã đo 0 phần tử tràn ở VI + EN; chưa có `taste.md`; `Kinh nghiệm:` inline `onclick` gán biến tên `lang` sẽ gán vào `element.lang`); xoá `## Handoff`; viết `## MR` (Title `docs: add sprint 9 photo and voice mockups, feasibility and code plan`); commit chung với index.
+- Đã dọn: server 8791 đã tắt, trình duyệt đã đóng, `.playwright-mcp/` đã xoá. Profile `AI_coordinator/projects/daynest/profile.md` vẫn thiếu (tạo từ `profiles/_template.md` nếu còn context).
 - Quyết định đã chọn ở mockup: hộp chọn nguồn ảnh, hỏi quyền, "Đang nghe" đều ở **giữa màn** (design-system "Hộp chọn"; spec §4.1 ghi "tấm chọn" — ghi vào Kết quả); nút mic tròn cạnh số tiền; ô điền từ giọng có viền trái màu primary + nền nhạt; dòng Ảnh có đếm `n/3`.
 - Lời khách áp dụng (customer-feedback, vai Designer): pop up luôn ở giữa màn; không đè chữ/nút; daynest chưa có `taste.md`. Chưa tạo profile `AI_coordinator/projects/daynest/profile.md` (thiếu) — tạo từ `profiles/_template.md`.
 
@@ -57,6 +57,6 @@ Vai: designer
 Phụ thuộc: Điều tra khả thi
 - [x] Mockup HTML `docs/specs/sprint-9/design/mockups.html`: form Chi tiêu có nút ảnh + mic, đang nghe, kết quả điền sẵn, lỗi quyền; Ghi chú có ảnh; xem ảnh lớn; VI + EN — 18 màn, nút VI/EN, commit `e38864b`
 - [x] Mở mockup bằng trình duyệt, chụp màn kiểm không vỡ bố cục — Playwright 1400 px, chụp cả trang VI + EN; sửa 4 lỗi: nút VI/EN không chạy (trong `onclick`, `lang` trỏ vào `button.lang` → thêm `setLang()`), 4 khối hộp thoại/danh sách dựng 1 lần nên EN còn 13 chữ Việt (đổi thành hàm), "Thử lại" ở toast A6 xuống 2 dòng (`nowrap`), thẻ ghi chú C3 tràn mép phải (`minmax(0, 1fr)`). Đo lại: 18 màn, 0 phần tử tràn khung máy, 0 chữ Việt ở EN, 0 `undefined`
-- [ ] Viết plan code `wip/2026-12-23-s9-code-plan.md` (các bước, mỗi bước ≤ 1 ngày) — chỉ plan, chưa làm
+- [x] Viết plan code `wip/2026-12-23-s9-code-plan.md` (các bước, mỗi bước ≤ 1 ngày) — chỉ plan, chưa làm — [s9-code-plan](2026-12-23-s9-code-plan.md): 10 bước, ~8 ngày; bước 1 = spike nhận giọng 0,5 ngày (sai > 4/20 câu → dừng, báo owner)
 - [ ] Cập nhật dòng ở `wip/index.md` sang ✅ xong
 ### MR
