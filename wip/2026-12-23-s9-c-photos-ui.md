@@ -47,7 +47,31 @@ Phụ thuộc: Module ảnh
 ## Mục: Ảnh ở note + xem lớn
 Vai: mobile-dev
 Phụ thuộc: Ảnh ở form khoản chi
-- [ ] Nút ảnh ở thanh editor note, lưới 3 cột (C1–C2), icon ảnh ở thẻ note (C3)
-- [ ] Màn xem lớn vuốt trái/phải, xoá có hỏi, ảnh lỗi + Thử lại (D1–D3)
-- [ ] Xoá note → file vào hàng đợi dọn; typecheck + lint + test xanh
+- [x] Nút ảnh ở thanh editor note, lưới 3 cột (C1–C2), icon ảnh ở thẻ note (C3)
+- [x] Màn xem lớn vuốt trái/phải, xoá có hỏi, ảnh lỗi + Thử lại (D1–D3)
+- [x] Xoá note → file vào hàng đợi dọn; typecheck + lint + test xanh
+### Kết quả
+- Mới: `PhotoViewer.tsx` (xem lớn, vuốt, n/total, xoá có hỏi, lỗi + Thử lại), `PhotoGrid.tsx` (lưới 3 cột). `PhotoField` thêm `layout="button"` (nút ảnh ở thanh công cụ note); `PhotoRow` thêm `onOpen`, xuất `Thumb`. Form khoản chi cũng bấm ảnh để xem lớn.
+- `app/note/[id].tsx`: tối đa 5 ảnh; chọn xong thì lưu note (nếu chưa có) rồi tải ảnh ngay; rời màn mà ảnh lỗi → hộp hỏi "Một số ảnh chưa được tải lên". `useNoteEditor` nhận `hasPhotos` để note chỉ có ảnh vẫn tạo được dòng.
+- Thẻ note: icon ảnh cạnh ngày (`Note.photoCount`, list query thêm `attachments(count)`).
+- Xoá vĩnh viễn note / dọn thùng rác: lấy đường dẫn ảnh trước, xoá dòng, rồi xoá file (lỗi thì trigger DB đã xếp hàng dọn). Chuyển vào thùng rác giữ ảnh.
+- Kiểm: typecheck, lint (0 lỗi), 330 test xanh. Chưa chạy trên máy thật / emulator.
+- Quyết định tự chọn: xoá ảnh ở viewer = đánh dấu xoá, thật sự xoá khi lưu (giống nút ×); viewer nền đen cố định. Ghi chú nhập bằng giọng nói không thuộc mục này.
+- Kinh nghiệm: không có gì mới.
+- Đã dọn: không có tiến trình nền.
+
 ### MR
+Title: feat(app): photos in notes and full-screen photo viewer
+
+Summary
+- Note editor: photo button in the toolbar, 3-column grid (max 5 photos), upload right after picking, prompt when photos fail on leave.
+- Full-screen viewer (swipe, n/total, delete with confirm, error + retry), also opened from the expense form.
+- Photo icon on note cards; deleting a note forever or emptying the trash removes its files.
+
+Impact
+- `notes` list queries now embed `attachments(count)`; `Note` has `photoCount`.
+- `useNoteEditor` accepts `hasPhotos` so a photo-only note is created.
+
+Note
+- `npm run typecheck`, `npm run lint`, `npm test` (330 tests) pass. Not yet run on a device.
+

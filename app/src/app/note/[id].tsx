@@ -16,6 +16,9 @@ import { ConfirmDialog } from "@/components/Dialog";
 import { Icon } from "@/components/Icon";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useToast } from "@/components/Toast";
+import { PhotoField } from "@/features/attachments/PhotoField";
+import { PhotoGrid } from "@/features/attachments/PhotoGrid";
+import { usePhotoDraft } from "@/features/attachments/usePhotoDraft";
 import { ConflictDialog } from "@/features/events/OccurrenceDialogs";
 import { deleteNoteForever } from "@/features/notes/api";
 import { CategoryPickerDialog } from "@/features/notes/CategoryPickerDialog";
@@ -39,6 +42,8 @@ import {
   NOTE_TITLE_MAX,
 } from "@/lib/notes";
 import { makeStyles, radius, space, useTheme } from '@/theme';
+
+const NOTE_PHOTO_MAX = 5;
 
 // Màn 17 — `/note/<id>` opens a note · `/note/<new id>?isNew=1&categoryId=…` starts one.
 // Laid out like Samsung Notes (S3 C): title in the top bar, body fills the screen, tools above the keyboard.
@@ -85,7 +90,17 @@ function NoteEditor({
   const toast = useToast();
   const navigation = useNavigation();
   const router = useRouter();
-  const editor = useNoteEditor({ id, note, initialCategoryId });
+  const photos = usePhotoDraft({ kind: "note", id }, NOTE_PHOTO_MAX, true);
+  const photoCount = useRef(0);
+  useEffect(() => {
+    photoCount.current = photos.count;
+  }, [photos.count]);
+  const editor = useNoteEditor({
+    id,
+    note,
+    initialCategoryId,
+    hasPhotos: useCallback(() => photoCount.current > 0, []),
+  });
   const { draft, setDraft } = editor;
   const categories = useCategories().data ?? [];
   const trash = useTrashNote();
@@ -94,6 +109,8 @@ function NoteEditor({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [emptyAsk, setEmptyAsk] = useState(false);
   const [unsavedAsk, setUnsavedAsk] = useState(false);
+  const [photoAsk, setPhotoAsk] = useState(false);
+  const flushing = useRef(false);
   const [focusId, setFocusId] = useState<string | null>(null);
   const bodyRef = useRef<TextInput>(null);
   const leaving = useRef(false);
@@ -108,21 +125,43 @@ function NoteEditor({
     else router.back();
   }, [router]);
 
+  // Saves the note (photos need its row), then removes / uploads photos. Returns false when something failed.
+  const flushPhotos = useCallback(async (): Promise<boolean> => {
+    if (!photos.hasChanges) return true;
+    const result = await editor.save();
+    if (result !== "ok") return result === "empty";
+    const failed = await photos.commit();
+    if (failed > 0) toast(t("attachments.retryToast", { count: failed }), "error");
+    return failed === 0;
+  }, [photos, editor, toast, t]);
+
   // Back / swipe back: save first; empty → ask to delete; failed → ask to leave without saving.
   useEffect(() => {
     return navigation.addListener("beforeRemove", (e) => {
       if (leaving.current) return;
       e.preventDefault();
       pendingLeave.current = () => navigation.dispatch(e.data.action);
-      void editor.save().then((result) => {
-        if (result === "ok") leaveNow();
-        else if (result === "empty") {
+      void editor.save().then(async (result) => {
+        if (result === "ok") {
+          if (await flushPhotos()) leaveNow();
+          else setPhotoAsk(true);
+        } else if (result === "empty") {
           if (editor.exists()) setEmptyAsk(true);
           else leaveNow();
         } else if (result === "error") setUnsavedAsk(true);
       });
     });
-  }, [navigation, editor, leaveNow]);
+  }, [navigation, editor, leaveNow, flushPhotos]);
+
+  // New photos are uploaded as soon as they are picked.
+  const waiting = photos.pending.some((p) => p.status === "pending");
+  useEffect(() => {
+    if (!waiting || flushing.current) return;
+    flushing.current = true;
+    void flushPhotos().finally(() => {
+      flushing.current = false;
+    });
+  }, [waiting, flushPhotos]);
 
   useEffect(() => {
     if (editor.failed) toast(t("notes.saveFailed"), "error");
@@ -188,6 +227,7 @@ function NoteEditor({
             focusId={focusId}
             onFocusHandled={() => setFocusId(null)}
           />
+          <PhotoGrid draft={photos} onRetry={() => void flushPhotos()} />
           {/* The empty space under the text still belongs to the body, as in Samsung Notes. */}
           <Pressable
             accessible={false}
@@ -204,6 +244,7 @@ function NoteEditor({
           >
             <Icon name="checklist" size={22} color={colors.primaryDark} />
           </Pressable>
+          <PhotoField draft={photos} limit={NOTE_PHOTO_MAX} layout="button" onRetry={() => void flushPhotos()} />
           <Chip
             label={category ? category.name : t("notes.addCategory")}
             dot={category ? toHex(category.color) : undefined}
@@ -281,6 +322,22 @@ function NoteEditor({
         }}
         onConfirm={() => {
           setUnsavedAsk(false);
+          leaveNow();
+        }}
+      />
+      <ConfirmDialog
+        visible={photoAsk}
+        icon="warn"
+        title={t("attachments.leaveTitle")}
+        text={t("attachments.leaveText")}
+        cancelLabel={t("notes.keepEditing")}
+        confirmLabel={t("notes.leave")}
+        onCancel={() => {
+          setPhotoAsk(false);
+          pendingLeave.current = null;
+        }}
+        onConfirm={() => {
+          setPhotoAsk(false);
           leaveNow();
         }}
       />

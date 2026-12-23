@@ -674,7 +674,17 @@
     "remove": "Bỏ ảnh",
     "retry": "Tải ảnh lỗi. Bấm để thử lại.",
     "pickFailed": "Không mở được ảnh. Vui lòng thử lại.",
-    "retryToast": "Không tải được {{count}} ảnh."
+    "retryToast": "Không tải được {{count}} ảnh.",
+    "addPhoto": "Thêm ảnh",
+    "close": "Đóng",
+    "viewerCount": "{{n}}/{{total}}",
+    "delete": "Xoá",
+    "deleteTitle": "Xoá ảnh này?",
+    "deleteText": "Ảnh được xoá khi bạn lưu.",
+    "loadFailed": "Không tải được ảnh.",
+    "reload": "Thử lại",
+    "leaveTitle": "Một số ảnh chưa được tải lên",
+    "leaveText": "Nếu rời đi, các ảnh này sẽ mất."
   },
   "bugReport": {
     "title": "Báo lỗi",

@@ -2,7 +2,8 @@ import { ConflictError, ForbiddenError } from '@/features/events/api';
 import type { AppColor } from '@/lib/colors';
 import { buildSearchText, ilikePattern, NOTES_PAGE_SIZE } from '@/lib/notes';
 import { supabase } from '@/lib/supabase';
-import { NOTE_COLUMNS, toNote, type Category, type Note, type NoteDraft, type NoteTableRow } from './note';
+import { removeFiles, pathsFor } from '@/features/attachments/api';
+import { NOTE_COLUMNS, NOTE_LIST_COLUMNS, toNote, type Category, type Note, type NoteDraft, type NoteTableRow } from './note';
 
 export { ConflictError, ForbiddenError };
 
@@ -37,7 +38,7 @@ export async function fetchNotesPage({
   query: string;
   cursor: NotesCursor | null;
 }): Promise<NotesPage> {
-  let req = supabase.from('notes').select(NOTE_COLUMNS).is('deleted_at', null);
+  let req = supabase.from('notes').select(NOTE_LIST_COLUMNS).is('deleted_at', null);
   if (categoryId) req = req.eq('category_id', categoryId);
   if (query.trim()) req = req.ilike('search_text', ilikePattern(query));
   if (cursor) {
@@ -68,7 +69,7 @@ export type TrashCursor = { deletedAt: string; id: string };
 export type TrashPage = { notes: Note[]; next: TrashCursor | null };
 
 export async function fetchTrashPage(cursor: TrashCursor | null): Promise<TrashPage> {
-  let req = supabase.from('notes').select(NOTE_COLUMNS).not('deleted_at', 'is', null);
+  let req = supabase.from('notes').select(NOTE_LIST_COLUMNS).not('deleted_at', 'is', null);
   if (cursor) req = req.or(`deleted_at.lt.${q(cursor.deletedAt)},and(deleted_at.eq.${q(cursor.deletedAt)},id.lt.${cursor.id})`);
   const { data, error } = await req.order('deleted_at', { ascending: false }).order('id', { ascending: false }).limit(NOTES_PAGE_SIZE);
   if (error) throw classify(error);
@@ -132,13 +133,18 @@ export async function moveNote(id: string, categoryId: string | null): Promise<v
 }
 
 export async function deleteNoteForever(id: string): Promise<void> {
+  const paths = await pathsFor('note', [id]).catch(() => []);
   const { error } = await supabase.from('notes').delete().eq('id', id);
   if (error) throw classify(error);
+  await removeFiles(paths);
 }
 
 export async function emptyTrash(): Promise<void> {
+  const { data } = await supabase.from('notes').select('id').not('deleted_at', 'is', null);
+  const paths = await pathsFor('note', (data ?? []).map((r: { id: string }) => r.id)).catch(() => []);
   const { error } = await supabase.from('notes').delete().not('deleted_at', 'is', null);
   if (error) throw classify(error);
+  await removeFiles(paths);
 }
 
 export async function fetchCategories(): Promise<Category[]> {

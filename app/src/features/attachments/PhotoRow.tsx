@@ -6,6 +6,7 @@ import { makeStyles, radius, space, useTheme } from '@/theme';
 import type { PendingPhoto, SavedPhoto } from './usePhotoDraft';
 
 const SIZE = 72;
+export const THUMB_SIZE = SIZE;
 
 // Row of 72×72 thumbnails: "×" removes, "!" marks a failed upload (tap to retry).
 export function PhotoRow({
@@ -13,27 +14,29 @@ export function PhotoRow({
   pending,
   onRemove,
   onRetry,
+  onOpen,
 }: {
   saved: SavedPhoto[];
   pending: PendingPhoto[];
   onRemove: (id: string) => void;
   onRetry: () => void;
+  onOpen?: (index: number) => void;
 }) {
   const { t } = useTranslation();
   const styles = useStyles();
   if (saved.length + pending.length === 0) return null;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      {saved.map((a) => (
-        <Thumb key={a.id} uri={a.thumbUrl} onRemove={() => onRemove(a.id)} removeLabel={t('attachments.remove')} />
+      {saved.map((a, i) => (
+        <Thumb key={a.id} uri={a.thumbUrl} onPress={onOpen && (() => onOpen(i))} onRemove={() => onRemove(a.id)} removeLabel={t('attachments.remove')} />
       ))}
-      {pending.map((p) => (
+      {pending.map((p, i) => (
         <Thumb
           key={p.id}
           uri={p.photo.thumbUri}
           busy={p.status === 'uploading'}
           failed={p.status === 'error'}
-          onPress={p.status === 'error' ? onRetry : undefined}
+          onPress={p.status === 'error' ? onRetry : onOpen && (() => onOpen(saved.length + i))}
           onRemove={() => onRemove(p.id)}
           removeLabel={t('attachments.remove')}
           retryLabel={t('attachments.retry')}
@@ -43,7 +46,8 @@ export function PhotoRow({
   );
 }
 
-function Thumb({
+export function Thumb({
+  fill,
   uri,
   busy,
   failed,
@@ -52,6 +56,7 @@ function Thumb({
   removeLabel,
   retryLabel,
 }: {
+  fill?: boolean;
   uri?: string;
   busy?: boolean;
   failed?: boolean;
@@ -63,9 +68,9 @@ function Thumb({
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <View style={styles.cell}>
-      <Pressable accessibilityRole={onPress ? 'button' : 'image'} accessibilityLabel={failed ? retryLabel : undefined} disabled={!onPress} onPress={onPress}>
-        {uri ? <Image source={{ uri }} style={styles.image} /> : <View style={[styles.image, { backgroundColor: colors.border }]} />}
+    <View style={fill ? styles.fillCell : styles.cell}>
+      <Pressable style={fill ? styles.fillCell : undefined} accessibilityRole={onPress ? 'button' : 'image'} accessibilityLabel={failed ? retryLabel : undefined} disabled={!onPress} onPress={onPress}>
+        {uri ? <Image source={{ uri }} style={fill ? styles.fillImage : styles.image} /> : <View style={[fill ? styles.fillImage : styles.image, { backgroundColor: colors.border }]} />}
         {busy ? (
           <View style={styles.overlay}>
             <ActivityIndicator color={colors.white} />
@@ -89,6 +94,8 @@ function Thumb({
 const useStyles = makeStyles(() => ({
   row: { gap: space.sm, paddingTop: space.sm, paddingBottom: space.md, paddingRight: space.sm },
   cell: { width: SIZE, height: SIZE },
+  fillCell: { width: '100%', height: '100%' },
+  fillImage: { width: '100%', height: '100%', borderRadius: radius.card / 2 },
   image: { width: SIZE, height: SIZE, borderRadius: radius.card / 2 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.card / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
   remove: { position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

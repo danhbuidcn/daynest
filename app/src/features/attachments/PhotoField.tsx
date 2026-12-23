@@ -10,19 +10,32 @@ import { CameraPermissionError } from '@/lib/attachments';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 import { PermissionDialog } from './PermissionDialog';
 import { PhotoRow } from './PhotoRow';
+import { PhotoViewer } from './PhotoViewer';
 import { cameraPermission, pickFromLibrary, takePhoto } from './pick';
 import type { usePhotoDraft } from './usePhotoDraft';
 
 type Source = 'camera' | 'library';
 
 // "Ảnh n/3" line + centered source box + camera permission box + thumbnail row (mockups A1–A6).
-export function PhotoField({ draft, limit, onRetry }: { draft: ReturnType<typeof usePhotoDraft>; limit: number; onRetry: () => void }) {
+// `layout="button"` renders only a toolbar icon (note editor); the grid is `PhotoGrid`.
+export function PhotoField({
+  draft,
+  limit,
+  onRetry,
+  layout = 'line',
+}: {
+  draft: ReturnType<typeof usePhotoDraft>;
+  limit: number;
+  onRetry: () => void;
+  layout?: 'line' | 'button';
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useStyles();
   const toast = useToast();
   const [source, setSource] = useState(false);
   const [permission, setPermission] = useState<'ask' | 'blocked' | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
   const full = draft.slots <= 0;
 
   const open = () => (full ? toast(t('attachments.limit', { count: limit })) : setSource(true));
@@ -55,13 +68,22 @@ export function PhotoField({ draft, limit, onRetry }: { draft: ReturnType<typeof
 
   return (
     <View>
-      <Pressable accessibilityRole="button" onPress={open} style={[styles.line, full && styles.dim]}>
-        <Icon name="image" size={22} color={colors.primaryDark} />
-        <AppText style={styles.grow}>{t('attachments.row')}</AppText>
-        <AppText color={colors.textMuted}>{`${draft.count}/${limit}`}</AppText>
-        <Icon name="chevron" size={18} color={colors.textMuted} />
-      </Pressable>
-      <PhotoRow saved={draft.kept} pending={draft.pending} onRemove={draft.drop} onRetry={onRetry} />
+      {layout === 'button' ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('attachments.addPhoto')} onPress={open} style={[styles.tool, full && styles.dim]}>
+          <Icon name="image" size={22} color={colors.primaryDark} />
+        </Pressable>
+      ) : (
+        <>
+          <Pressable accessibilityRole="button" onPress={open} style={[styles.line, full && styles.dim]}>
+            <Icon name="image" size={22} color={colors.primaryDark} />
+            <AppText style={styles.grow}>{t('attachments.row')}</AppText>
+            <AppText color={colors.textMuted}>{`${draft.count}/${limit}`}</AppText>
+            <Icon name="chevron" size={18} color={colors.textMuted} />
+          </Pressable>
+          <PhotoRow saved={draft.kept} pending={draft.pending} onRemove={draft.drop} onRetry={onRetry} onOpen={setViewing} />
+          <PhotoViewer visible={viewing !== null} saved={draft.kept} pending={draft.pending} startIndex={viewing ?? 0} onClose={() => setViewing(null)} onRemove={draft.drop} />
+        </>
+      )}
       <DialogShell visible={source} onClose={() => setSource(false)} compact>
         <AppText variant="heading" style={styles.center}>
           {t('attachments.sourceTitle')}
@@ -95,8 +117,9 @@ function SourceOption({ icon, label, onPress }: { icon: IconName; label: string;
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(({ colors }) => ({
   line: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  tool: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.icon + 2, backgroundColor: colors.primarySoft },
   dim: { opacity: 0.5 },
   grow: { flex: 1, minWidth: 0 },
   center: { textAlign: 'center', marginBottom: space.md },

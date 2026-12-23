@@ -13,7 +13,7 @@ export type SaveResult = 'ok' | 'empty' | 'conflict' | 'error';
 
 // Editor state + autosave (F5): Back / app to background / 2 s after typing stops → save if
 // changed. Optimistic lock on `updated_at`; the first save inserts with the id made on open.
-export function useNoteEditor({ id, note, initialCategoryId }: { id: string; note: Note | null; initialCategoryId: string | null }) {
+export function useNoteEditor({ id, note, initialCategoryId, hasPhotos }: { id: string; note: Note | null; initialCategoryId: string | null; hasPhotos?: () => boolean }) {
   const { recheckSession } = useAuth();
   const invalidate = useInvalidateNotes();
   const start = note ? draftOf(note) : { ...EMPTY_DRAFT, categoryId: initialCategoryId };
@@ -34,8 +34,10 @@ export function useNoteEditor({ id, note, initialCategoryId }: { id: string; not
   const write = useCallback(async (): Promise<SaveResult> => {
     const snapshot = draftRef.current;
     const json = JSON.stringify(snapshot);
-    if (json === savedRef.current) return 'ok';
-    if (isEmptyNote(snapshot)) return 'empty';
+    // A note holding only photos still needs its row (the photos point at it), even when the text is empty.
+    const photos = hasPhotos?.() ?? false;
+    if (json === savedRef.current && !(photos && updatedAtRef.current === null)) return 'ok';
+    if (isEmptyNote(snapshot) && !photos) return 'empty';
     try {
       const saved = updatedAtRef.current
         ? await api.updateNote(id, updatedAtRef.current, snapshot)
@@ -55,7 +57,7 @@ export function useNoteEditor({ id, note, initialCategoryId }: { id: string; not
       setFailed(true);
       return 'error';
     }
-  }, [id, invalidate, recheckSession]);
+  }, [id, invalidate, recheckSession, hasPhotos]);
 
   // Saves run one after another so two autosaves never race on the same `updated_at`.
   const save = useCallback(() => {

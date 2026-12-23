@@ -674,7 +674,17 @@
     "remove": "Remove photo",
     "retry": "Upload failed. Tap to retry.",
     "pickFailed": "Could not open the photo. Please try again.",
-    "retryToast": "Could not upload {{count}} photo(s)."
+    "retryToast": "Could not upload {{count}} photo(s).",
+    "addPhoto": "Add a photo",
+    "close": "Close",
+    "viewerCount": "{{n}}/{{total}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete this photo?",
+    "deleteText": "The photo is removed when you save.",
+    "loadFailed": "Could not load the photo.",
+    "reload": "Try again",
+    "leaveTitle": "Some photos were not uploaded",
+    "leaveText": "Leave now and those photos are lost."
   },
   "bugReport": {
     "title": "Report a problem",
