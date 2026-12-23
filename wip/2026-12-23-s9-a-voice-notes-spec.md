@@ -29,6 +29,7 @@ Vai: designer
 - Đã dọn: tắt máy chủ http tạm, đóng trình duyệt, xoá `.playwright-mcp` và file tạm /tmp.
 
 ### MR
+
 Title: docs(s9): add voice input for notes to spec, mockup and code plan
 
 ## Summary
