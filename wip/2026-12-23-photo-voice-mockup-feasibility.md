@@ -1,30 +1,16 @@
 # Chụp ảnh (Chi tiêu, Ghi chú) + nhập Chi tiêu bằng giọng nói — mockup, plan, khả thi
 
 ## Handoff
-2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context). Cập nhật lần 2 (2026-12-23 11:25).
-- Lần 2: 1 worker resume đọc nhầm Handoff cũ (bên dưới), viết lại feasibility.md đè bản `5a3aae1` → đã khôi phục bản `5a3aae1` + thêm bảng 5 nhóm câu khó (spike lần 2: 40/40) ở §3.3, commit `66cd248`. Spec [index.md](../docs/specs/sprint-9/index.md): AC-P1 đổi sang `attachments/<user_id>/<id>.jpg`, §4.1 bỏ "tự dọn sau 30 ngày" (commit `fb9a34a`). Mục Mockup vẫn chưa bắt đầu. Handoff cũ thứ 2 bên dưới đã hết hiệu lực — worker sau xoá nó.
-- Xong: Mục "Phạm vi" (BA) và "Điều tra khả thi" (Architect) → [feasibility.md](../docs/specs/sprint-9/feasibility.md), commit `5a3aae1`.
-- Tiếp theo: Mục "Mockup và plan làm" (Designer), bắt đầu từ ô đầu tiên. Chưa có file `docs/specs/sprint-9/design/mockups.html`.
-- Gợi ý dựng mockup: chép kiểu từ [S8 mockups](../docs/specs/sprint-8/design/mockups.html) — CSS dòng 9–364 (token, `.phone` 360×780, `.frow` dòng 188, `.scrim`/`.dialog`), icon `I` + `sv()` dòng ~375, `phoneT` dòng 1115, form khoản chi `expForm8` dòng 1159. File S9 nên tự chứa (không cần bộ màu/font).
-- Quyết định đã chọn cho mockup: hộp chọn nguồn ảnh (Chụp ảnh / Chọn từ thư viện) ở **giữa màn** theo "Hộp chọn" của design-system (spec §4.1 ghi "tấm chọn" — ghi lại khi làm mockup); tấm "Đang nghe" giữa màn; câu chữ VI + EN lấy đúng từ [spec §3, §5](../docs/specs/sprint-9/index.md#5-trường-hợp-lỗi-và-trạng-thái).
-- Sau mockup: chụp màn bằng playwright, viết `wip/2026-12-23-s9-code-plan.md` (bước ≤ 1 ngày; bước 1 = spike nhận giọng trên máy thật 0,5 ngày — feasibility §2.2), rồi `## MR` + đổi dòng `wip/index.md` sang `✅ xong`.
-- Chưa tạo profile `AI_coordinator/projects/daynest/profile.md` (thiếu) — worker sau tạo từ `profiles/_template.md`.
+2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context). Cập nhật lần 3.
+- Xong: BA (spec `docs/specs/sprint-9/index.md`), Architect ([feasibility.md](../docs/specs/sprint-9/feasibility.md)), ô 1 Designer: [mockups.html](../docs/specs/sprint-9/design/mockups.html) commit `e38864b` — 18 màn (A ảnh khoản chi 6, B giọng nói 6, C ghi chú + dấu ảnh 3, D xem ảnh lớn 3), nút VI/EN, file tự chứa (CSS + icon chép từ mockup S8, ảnh giả bằng CSS). Đã chạy thử JS bằng node: không lỗi, không chữ `undefined`.
+- Tiếp theo: ô 2 — playwright chặn `file://` → chạy `python3 -m http.server 8791 --bind 127.0.0.1` trong `docs/specs`, mở `http://127.0.0.1:8791/sprint-9/design/mockups.html`, chụp VI + EN, soi chữ tràn (toast dài, nút "Chọn từ thư viện", hàng ảnh 72×72), sửa nếu vỡ; tắt server khi xong.
+- Sau đó: ô 3 plan code `wip/2026-12-23-s9-code-plan.md` (bước ≤ 1 ngày; bước 1 = spike nhận giọng trên máy thật 0,5 ngày — feasibility §2.2), ô 4 + `## Kết quả` mục Designer + `## MR` + đổi dòng `wip/index.md` sang `✅ xong`.
+- Quyết định đã chọn ở mockup: hộp chọn nguồn ảnh, hỏi quyền, "Đang nghe" đều ở **giữa màn** (design-system "Hộp chọn"; spec §4.1 ghi "tấm chọn" — ghi vào Kết quả); nút mic tròn cạnh số tiền; ô điền từ giọng có viền trái màu primary + nền nhạt; dòng Ảnh có đếm `n/3`.
+- Lời khách áp dụng (customer-feedback, vai Designer): pop up luôn ở giữa màn; không đè chữ/nút; daynest chưa có `taste.md`. Chưa tạo profile `AI_coordinator/projects/daynest/profile.md` (thiếu) — tạo từ `profiles/_template.md`.
 
 Lịch: ba → architect → designer
 Nhánh: docs/photo-voice-mockup
 Model: opus — việc thiết kế + điều tra kiến trúc
-
-## Handoff
-2026-12-23 — phiên đầu dừng vì đầy context.
-- Xong: mục BA (spec [docs/specs/sprint-9/index.md](../docs/specs/sprint-9/index.md), commit `69660d9`).
-- Tiếp theo: mục Điều tra khả thi → viết `docs/specs/sprint-9/feasibility.md` (spec đã link sẵn tới `feasibility.md#1-ảnh`, `#2-giọng-nói`, `#3-tách-số-tiền-từ-câu-nói` → giữ đúng 3 tiêu đề `## 1. Ảnh`, `## 2. Giọng nói`, `## 3. Tách số tiền từ câu nói`). Sau đó mục Mockup và plan code (`wip/2026-12-23-s9-code-plan.md`, spec đã link tới).
-- Sửa nhỏ trong spec: AC-P1 ghi `expense-photos/<user_id>/…` → đổi theo bucket chốt ở feasibility (đề xuất 1 bucket `attachments`, đường dẫn `<user_id>/<attachment_id>.jpg` + ảnh nhỏ `_t.jpg`).
-- Dữ liệu đã tra (2026-12-23), dùng lại, khỏi tra lại:
-  - Supabase Free: Storage 1 GB, egress 5 GB + 5 GB cached/tháng, không bị tính tiền vượt — https://supabase.com/pricing , https://supabase.com/kb/faqs/platform/egress-cost . Pro 25 USD/tháng (đã có ở `docs/specs/architecture/supabase-plans.md`).
-  - Google Cloud STT v2: 0,016 USD/phút (500k phút đầu) — https://cloud.google.com/speech-to-text/pricing . OpenAI gpt-4o-mini-transcribe ước ~0,003 USD/phút (bên thứ ba) — https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe.md , https://www.economize.cloud/resources/open-ai/pricing/gpt-4o-mini-transcribe/ .
-  - `expo-speech-recognition` (jamsch, context7 `/jamsch/expo-speech-recognition`): dùng Android SpeechRecognizer / iOS SFSpeechRecognizer; có config plugin (thêm quyền micro); không chạy trong Expo Go → cần dev build (app đã prebuild, OK); `start({ lang: 'vi-VN', interimResults: true, contextualStrings })`; `requiresOnDeviceRecognition` (offline, cần gói ngôn ngữ); `getSupportedLocales()` trả rỗng trên Android ≤ 12; `continuous` không chạy Android ≤ 12. Chưa xác nhận hỗ trợ Expo SDK 57 → bước spike đầu plan code.
-  - App: `app.config.ts` khai `permissions` tường minh → phải thêm CAMERA / RECORD_AUDIO (qua plugin). Mẫu nén ảnh ở `app/src/features/bugReport/api.ts` (1600 px, JPEG 0,8). `parseAmount` ở `app/src/lib/expenses/index.ts:71` chỉ đọc chữ số; `MAX_AMOUNT = 100_000_000_000`. Xoá khoản chi có Hoàn tác (S6) → chỉ xoá file ảnh sau khi hết thời gian Hoàn tác.
-- Ước đã tính (kiểm lại khi viết): ảnh 1280 px JPEG 0,7 ≈ 150 KB + ảnh nhỏ 320 px ≈ 15 KB → 1 GB ≈ 6.000 ảnh; 2.000 user × 10 ảnh/tháng ≈ 3,3 GB/tháng → gói Free chỉ đủ giai đoạn đầu. STT đám mây: 2.000 user × 2 câu/ngày × 5 giây ≈ 10.000 phút/tháng ≈ 160 USD (Google) / ~30 USD (OpenAI). Đề xuất: nhận giọng của máy (0 đ) + bộ tách số tiền viết tay trong `app/src/lib/`; LLM để sau. Bảng DB đề xuất `attachments` (id, user_id, expense_id | note_id — đúng 1 cái, path, thumb_path, width, height, bytes, position, created_at, updated_at; RLS user_id; trigger giới hạn số ảnh).
 
 ## Input
 Owner (2026-12-23): "design mock up thêm tính năng: cho chụp ảnh ở phần chi tiêu, ghi chú; chi tiêu xử lý để cho phép nhận giọng nói; lên plan và điều tra độ khả thi".
@@ -69,7 +55,7 @@ Phụ thuộc: Phạm vi và luồng người dùng
 ## Mục: Mockup và plan làm
 Vai: designer
 Phụ thuộc: Điều tra khả thi
-- [ ] Mockup HTML `docs/specs/sprint-9/design/mockups.html`: form Chi tiêu có nút ảnh + mic, đang nghe, kết quả điền sẵn, lỗi quyền; Ghi chú có ảnh; xem ảnh lớn; VI + EN
+- [x] Mockup HTML `docs/specs/sprint-9/design/mockups.html`: form Chi tiêu có nút ảnh + mic, đang nghe, kết quả điền sẵn, lỗi quyền; Ghi chú có ảnh; xem ảnh lớn; VI + EN — 18 màn, nút VI/EN, commit `e38864b`
 - [ ] Mở mockup bằng trình duyệt, chụp màn kiểm không vỡ bố cục
 - [ ] Viết plan code `wip/2026-12-23-s9-code-plan.md` (các bước, mỗi bước ≤ 1 ngày) — chỉ plan, chưa làm
 - [ ] Cập nhật dòng ở `wip/index.md` sang ✅ xong
