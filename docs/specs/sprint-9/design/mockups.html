@@ -406,6 +406,7 @@
   /* Note photo grid */
   .ngrid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
   .gcell { aspect-ratio: 1; border-radius: 12px; overflow: hidden; position: relative; }
+  .vspan { background: color-mix(in srgb, var(--primary-soft) 80%, transparent); border-radius: 6px; box-shadow: 0 0 0 2px var(--primary-soft); }
   .tool.hlt { color: var(--primary-dark); background: var(--primary-soft); border-radius: 12px; }
   .pmark { color: var(--muted); display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
   .pmark svg { width: 16px; height: 16px; }
@@ -574,6 +575,7 @@ const S = {
     offMic: 'Cần kết nối mạng để nhập bằng giọng nói.',
     delQ: 'Xoá ảnh này?', delB: 'Ảnh sẽ bị xoá khỏi khoản chi.', loadErr: 'Không tải được ảnh.',
     notes: 'Ghi chú', recipe: 'Công thức bánh', recipeB: 'Bột mì 200 g, trứng 2 quả, sữa 100 ml. Nướng 180°C trong 25 phút.',
+    noteSpoken: 'Nhớ mua thêm bơ và vani.', micNote: 'Nhập bằng giọng nói', listenHint: 'Ví dụ: nhớ mua thêm bơ', spokenPart: 'nhớ mua thêm bơ và',
     expTitle: 'Chi tiêu', super: 'Siêu thị', grab: 'Grab đi làm', lunch: 'Bún riêu', todayH: 'Hôm nay, 13/10',
   },
   en: {
@@ -590,6 +592,7 @@ const S = {
     offMic: 'Voice input needs an internet connection.',
     delQ: 'Delete this photo?', delB: 'The photo will be removed from this expense.', loadErr: "Couldn't load the photo.",
     notes: 'Notes', recipe: 'Cake recipe', recipeB: 'Flour 200 g, 2 eggs, milk 100 ml. Bake at 180°C for 25 minutes.',
+    noteSpoken: 'Remember to buy butter and vanilla.', micNote: 'Voice input', listenHint: 'Example: remember to buy butter', spokenPart: 'remember to buy butter and',
     expTitle: 'Expenses', super: 'Supermarket', grab: 'Ride to work', lunch: 'Noodle soup', todayH: 'Today, 13/10',
   },
 };
@@ -634,21 +637,23 @@ const toast = (msg, act) => `<div class="toast" style="bottom:88px">${msg}${act 
 const sourcePicker = () => dlg(I.image, '', t('addPhoto'), '', `<div class="stack"><button class="btn btn-secondary">${I.camera}${t('take')}</button><button class="btn btn-secondary">${I.image}${t('lib')}</button><button class="btn" style="color:var(--muted)">${t('cancel')}</button></div>`);
 const camDenied = () => dlg(I.camera, 'warn', t('camT'), t('camB'), `<div class="actions"><button class="btn btn-secondary">${t('close')}</button><button class="btn btn-primary">${t('openSet')}</button></div>`);
 const micDenied = () => dlg(I.mic, 'warn', t('micT'), t('micB'), `<div class="actions"><button class="btn btn-secondary">${t('close')}</button><button class="btn btn-primary">${t('openSet')}</button></div>`);
-const listenSheet = (txt) => `<div class="scrim"><div class="dialog listen">
+const listenSheet = (txt, hint = t('example')) => `<div class="scrim"><div class="dialog listen">
   <span class="pulse-mic">${I.mic}</span>
   <h3>${t('listening')}</h3>
   <div class="wave">${[10, 22, 34, 18, 28, 40, 24, 14, 30, 20, 12].map((h) => `<i style="height:${h}px"></i>`).join('')}</div>
-  <div class="heard ${txt ? '' : 'muted'}">${txt ? `“${txt}<span class="caret"></span>”` : t('example')}</div>
+  <div class="heard ${txt ? '' : 'muted'}">${txt ? `“${txt}<span class="caret"></span>”` : hint}</div>
   <div class="actions"><button class="btn btn-secondary">${t('cancel')}</button><button class="btn btn-primary">${t('done')}</button></div>
 </div></div>`;
 
 // Note editor with photo grid (3 columns) and image button in the toolbar.
-const noteEditor = (photos) => `<div class="content">
+const noteEditor = (photos, { spoken = false, caret = false, toastMsg = '' } = {}) => `<div class="content">
   <div class="topbar"><span class="back">${I.left}</span><span></span><span class="act">${I.more}</span></div>
-  <div class="editor"><div class="et">${t('recipe')}</div><div class="eb">${t('recipeB')}</div>
+  <div class="editor"><div class="et">${t('recipe')}</div><div class="eb">${t('recipeB')}${spoken ? ` <span class="vspan">${t('noteSpoken')}</span>` : ''}${caret ? '<span class="caret"></span>' : ''}</div>
+    ${spoken ? `<div class="vbanner ok" style="margin-top:8px">${I.sparkle}<span>${t('filled')}</span></div>` : ''}
     <div class="ngrid3">${photos.map((p) => `<span class="gcell">${ph(p[0])}${p[1] === 'up' ? '<span class="tstate"><i class="spin"></i></span>' : ''}</span>`).join('')}</div>
   </div>
-  <div class="toolbar">${[I.checklist, I.image, I.folder, I.pin].map((ic, i) => `<span class="tool ${i === 1 ? 'hlt' : ''}">${ic}</span>`).join('')}</div>
+  <div class="toolbar">${[I.checklist, I.image, I.mic, I.folder, I.pin].map((ic, i) => `<span class="tool ${i === 1 || (i === 2 && (spoken || caret)) ? 'hlt' : ''}">${ic}</span>`).join('')}</div>
+  ${toastMsg}
 </div>`;
 
 // Lists with the "has photo" mark (P5): expense rows + note cards.
@@ -698,6 +703,13 @@ const groups9 = () => [
     ['D1 Xem ảnh lớn', 'vuốt trái/phải qua ảnh khác', viewer()],
     ['D2 Hỏi trước khi xoá', 'hộp giữa màn', viewer({ confirm: true })],
     ['D3 Ảnh tải lỗi', 'ô xám + Thử lại', viewer({ idx: 2, err: true })],
+  ]],
+  [lang === 'vi' ? 'E. Nhập ghi chú bằng giọng nói (N1–N4) — ngôn ngữ nhận = ngôn ngữ ở Cài đặt' : 'E. Voice input for a note (N1–N4) — recognition language = language in Settings', [
+    ['E1 Ghi chú có nút mic', 'N1 — nút mic ở thanh dưới editor', noteEditor([['cake'], ['board']])],
+    ['E2 Đang nghe', 'N2 — hộp giữa màn, chữ hiện dần', noteEditor([['cake'], ['board']], { caret: true }) + listenSheet(t('spokenPart'), t('listenHint'))],
+    ['E3 Chữ đã chèn vào nội dung', 'N3 — chèn tại con trỏ, nền nhấn, chưa lưu', noteEditor([['cake'], ['board']], { spoken: true })],
+    ['E4 Lỗi: không nghe thấy / quyền micro', 'N4 — nội dung note giữ nguyên', noteEditor([['cake'], ['board']], { toastMsg: toast(t('silence')) })],
+    ['E5 Từ chối quyền micro', 'AC-N4 — vẫn gõ tay được', noteEditor([['cake'], ['board']]) + micDenied()],
   ]],
 ];
 
