@@ -1,7 +1,8 @@
 # Chụp ảnh (Chi tiêu, Ghi chú) + nhập Chi tiêu bằng giọng nói — mockup, plan, khả thi
 
 ## Handoff
-2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context).
+2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context). Cập nhật lần 2 (2026-12-23 11:25).
+- Lần 2: 1 worker resume đọc nhầm Handoff cũ (bên dưới), viết lại feasibility.md đè bản `5a3aae1` → đã khôi phục bản `5a3aae1` + thêm bảng 5 nhóm câu khó (spike lần 2: 40/40) ở §3.3, commit `66cd248`. Spec [index.md](../docs/specs/sprint-9/index.md): AC-P1 đổi sang `attachments/<user_id>/<id>.jpg`, §4.1 bỏ "tự dọn sau 30 ngày" (commit `fb9a34a`). Mục Mockup vẫn chưa bắt đầu. Handoff cũ thứ 2 bên dưới đã hết hiệu lực — worker sau xoá nó.
 - Xong: Mục "Phạm vi" (BA) và "Điều tra khả thi" (Architect) → [feasibility.md](../docs/specs/sprint-9/feasibility.md), commit `5a3aae1`.
 - Tiếp theo: Mục "Mockup và plan làm" (Designer), bắt đầu từ ô đầu tiên. Chưa có file `docs/specs/sprint-9/design/mockups.html`.
 - Gợi ý dựng mockup: chép kiểu từ [S8 mockups](../docs/specs/sprint-8/design/mockups.html) — CSS dòng 9–364 (token, `.phone` 360×780, `.frow` dòng 188, `.scrim`/`.dialog`), icon `I` + `sv()` dòng ~375, `phoneT` dòng 1115, form khoản chi `expForm8` dòng 1159. File S9 nên tự chứa (không cần bộ màu/font).
