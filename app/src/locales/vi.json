@@ -686,6 +686,22 @@
     "leaveTitle": "Một số ảnh chưa được tải lên",
     "leaveText": "Nếu rời đi, các ảnh này sẽ mất."
   },
+  "voice": {
+    "micTitle": "Cần quyền micro",
+    "micText": "Vui lòng bật quyền micro trong Cài đặt để nhập bằng giọng nói.",
+    "openSettings": "Mở Cài đặt",
+    "close": "Đóng",
+    "listening": "Đang nghe…",
+    "example": "Ví dụ: cà phê 35 nghìn",
+    "done": "Xong",
+    "cancel": "Huỷ",
+    "button": "Nhập bằng giọng nói",
+    "filled": "Đã điền từ giọng nói. Vui lòng kiểm tra trước khi lưu.",
+    "noAmount": "Chưa nghe rõ số tiền. Vui lòng nói lại hoặc nhập tay.",
+    "silence": "Chưa nghe thấy gì. Vui lòng thử lại.",
+    "unavailable": "Máy này chưa hỗ trợ nhập bằng giọng nói.",
+    "offline": "Cần kết nối mạng để nhập bằng giọng nói."
+  },
   "bugReport": {
     "title": "Báo lỗi",
     "body": "Nội dung",

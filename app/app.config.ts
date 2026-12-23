@@ -30,7 +30,8 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-font',
     '@react-native-community/datetimepicker',
-    ['expo-image-picker', { cameraPermission: 'Daynest uses the camera to take photos for expenses and notes.', photosPermission: false, microphonePermission: false }],
+    ['expo-image-picker', { cameraPermission: 'Daynest uses the camera to take photos for expenses and notes.', photosPermission: false }],
+    ['expo-speech-recognition', { microphonePermission: 'Daynest uses the microphone to enter expenses and notes by voice.', speechRecognitionPermission: 'Daynest uses speech recognition to turn what you say into text.' }],
     ['expo-notifications', { icon: './assets/android-icon-monochrome.png', color: '#5BBE98' }],
     [
       'expo-splash-screen',

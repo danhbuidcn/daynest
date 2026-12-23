@@ -18,10 +18,23 @@ Owner (2026-12-23): "ok" + "ghi chú cũng cho phép lời nói tiếng việt/ 
 
 ## Mục: Mic ở khoản chi
 Vai: mobile-dev
-- [ ] Thêm `expo-speech-recognition` (config plugin, quyền mic), prebuild được
-- [ ] Nút mic cạnh Số tiền, hộp "Đang nghe" giữa màn, tự dừng 2 giây im / 15 giây; dùng `spokenAmount` điền sẵn có viền nhấn, không tự lưu
-- [ ] Lỗi: từ chối quyền, không nghe rõ, mất mạng, máy không hỗ trợ → ẩn mic (B1–B6); ngôn ngữ = ngôn ngữ Cài đặt
+- [x] Thêm `expo-speech-recognition` (config plugin, quyền mic), prebuild được
+- [x] Nút mic cạnh Số tiền, hộp "Đang nghe" giữa màn, tự dừng 2 giây im / 15 giây; dùng `spokenAmount` điền sẵn có viền nhấn, không tự lưu
+- [x] Lỗi: từ chối quyền, không nghe rõ, mất mạng, máy không hỗ trợ → ẩn mic (B1–B6); ngôn ngữ = ngôn ngữ Cài đặt
 ### Kết quả
+Đã làm (2026-12-23):
+- Thư viện `expo-speech-recognition@58.2.0` + plugin trong `app/app.config.ts`. `expo prebuild --platform android` chạy được, manifest có `RECORD_AUDIO` + `RecognitionService`. Đã bỏ `microphonePermission: false` của `expo-image-picker` vì nó xoá `RECORD_AUDIO` (tools:node="remove").
+- Code dùng chung (mục Mic ở ghi chú dùng lại): `app/src/features/voice/useVoice.tsx` (`open()`, `dialogs`, `onText`; xin quyền, toast lỗi, hộp "Cần quyền micro", chặn khi mất mạng), `useVoiceInput.ts` (nghe, tự dừng 2 giây im / 15 giây không có chữ), `ListeningDialog.tsx` (B1–B2), `app/src/lib/voice.ts` (`speechLang`, `failureOf`, `applySpoken`, `insertAt` cho ghi chú), icon `mic`, khoá i18n `voice.*` (vi + en).
+- Form khoản chi (`app/src/app/expense/edit.tsx`): nút mic cạnh Số tiền; điền Số tiền / Nhóm / Ghi chú bằng `parseSpokenExpense`; ô đã điền có nền nhấn, dòng "Đã điền từ giọng nói…" hoặc "Chưa nghe rõ số tiền…"; không tự lưu. Mic ẩn khi máy không hỗ trợ.
+- Test: `app/src/__tests__/voice.test.ts` (9 test mới). `npm run typecheck`, `lint` (0 lỗi), `npm test` (339 test) đều xanh.
+Quyết định tự chọn:
+- Nói lại: ghi đè ô do giọng điền, ô trống; giữ ô người dùng đã gõ/sửa (đọc spec §4.2).
+- Số tiền vượt `MAX_AMOUNT`: parser trả trống → hiện "Chưa nghe rõ số tiền", không điền.
+- Mic hiện ở mọi form khoản chi (thêm/sửa), không ở màn khoản lặp lại.
+Chưa làm / còn lại:
+- Chưa thử trên máy ảo/máy thật: không có người nói, build APK chưa chạy. Owner thử 20 câu thật khi cài APK.
+- Chưa so ảnh với mockup B1–B6 bằng mắt (sóng âm là thanh tĩnh, chưa nhấp nháy).
+Kinh nghiệm: plugin của thư viện khác (image-picker) có thể xoá quyền Android bằng `tools:node="remove"`; sau prebuild phải grep manifest.
 
 ## Mục: Mic ở ghi chú
 Vai: mobile-dev
