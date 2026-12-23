@@ -140,8 +140,8 @@ Truy vết: P1→AC-P1 · P2,P5→AC-P2 · giới hạn→AC-P3 · P4→AC-P4 ·
 
 **Definition of Done (2026-12-23):**
 
-- [ ] Ảnh Chi tiêu + Ghi chú (AC-P1…P6): test máy chủ/RLS đạt (S9-F), chờ owner thử máy thật.
-- [ ] Nhập giọng nói Chi tiêu + Ghi chú (AC-V1…V5, AC-N1…N4): Jest đạt, chờ owner thử máy thật.
+- [x] Ảnh Chi tiêu + Ghi chú (AC-P1…P6): test máy chủ/RLS đạt (S9-F); owner thử máy thật đạt 2026-12-23 (APK v9.0.0).
+- [x] Nhập giọng nói Chi tiêu + Ghi chú (AC-V1…V5, AC-N1…N4): Jest đạt; owner thử máy thật đạt 2026-12-23 (APK v9.0.0).
 - [x] Migration S9 đã chạy lên Supabase thật (S9-H, S9-J).
 - [x] i18n + `npm run typecheck && npm run lint && npm test` qua (AC-ALL).
 - [x] Thử trên máy thật (owner, 2026-12-23).
