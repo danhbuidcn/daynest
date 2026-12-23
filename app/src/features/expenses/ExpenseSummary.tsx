@@ -143,6 +143,7 @@ export function ExpenseListCard({
                 </AppText>
               ) : null}
             </View>
+            {e.photoCount > 0 ? <Icon name="image" size={16} color={colors.textMuted} /> : null}
             {e.recurrenceId ? <Icon name="repeat" size={16} color={colors.textMuted} /> : null}
             <AppText weight="bold" color={e.kind === 'income' ? colors.primaryDark : undefined} style={styles.rowText}>{formatKindVnd(e.amount, e.kind)}</AppText>
           </Pressable>

@@ -1,3 +1,4 @@
+import { pathsFor, removeFiles } from '@/features/attachments/api';
 import { ConflictError, ForbiddenError } from '@/features/events/api';
 import type { AppColor } from '@/lib/colors';
 import { supabase } from '@/lib/supabase';
@@ -21,12 +22,12 @@ function classify(error: unknown): Error {
   return new Error(JSON.stringify(error));
 }
 
-const COLUMNS = 'id, category_id, amount, spent_on, note, kind, updated_at, recurrence_id';
+const COLUMNS = 'id, category_id, amount, spent_on, note, kind, updated_at, recurrence_id, attachments(count)';
 
-type ExpenseTableRow = { id: string; category_id: string; amount: number | string; spent_on: string; note: string; kind: ExpenseKind; updated_at: string; recurrence_id: string | null };
+type ExpenseTableRow = { id: string; category_id: string; amount: number | string; spent_on: string; note: string; kind: ExpenseKind; updated_at: string; recurrence_id: string | null; attachments?: { count: number }[] };
 
 function toExpense(r: ExpenseTableRow): Expense {
-  return { id: r.id, categoryId: r.category_id, amount: Number(r.amount), spentOn: r.spent_on, note: r.note, kind: r.kind, updatedAt: r.updated_at, recurrenceId: r.recurrence_id };
+  return { id: r.id, categoryId: r.category_id, amount: Number(r.amount), spentOn: r.spent_on, note: r.note, kind: r.kind, updatedAt: r.updated_at, recurrenceId: r.recurrence_id, photoCount: r.attachments?.[0]?.count ?? 0 };
 }
 
 export type ExpenseInput = { categoryId: string; amount: number; spentOn: string; note: string; kind: ExpenseKind };
@@ -77,9 +78,15 @@ export async function updateExpense(id: string, readUpdatedAt: string, input: Ex
   if (!data || data.length === 0) throw new ConflictError();
 }
 
+// Photo files go after the row: the DB trigger already queued the same paths for the cleanup job,
+// so a failure here only delays the cleanup.
+const photoPaths = (ids: string[]) => pathsFor('expense', ids).catch(() => [] as string[]);
+
 export async function deleteExpense(id: string): Promise<void> {
+  const paths = await photoPaths([id]);
   const { error } = await supabase.from('expenses').delete().eq('id', id);
   if (error) throw classify(error);
+  await removeFiles(paths);
 }
 
 // "6 tháng gần đây": the DB sums each month and kind (`expense_monthly_totals_by_kind`), no rows are downloaded.
@@ -117,8 +124,11 @@ export async function saveExpenseCategory(id: string, isNew: boolean, input: Cat
 
 // The expenses inside go with it (FK on delete cascade, db.md).
 export async function deleteExpenseCategory(id: string): Promise<void> {
+  const { data: rows } = await supabase.from('expenses').select('id').eq('category_id', id);
+  const paths = await photoPaths((rows ?? []).map((r: { id: string }) => r.id));
   const { error } = await supabase.from('expense_categories').delete().eq('id', id);
   if (error) throw classify(error);
+  await removeFiles(paths);
 }
 
 export type BudgetData = { general: number | null; months: Record<string, number | null> };

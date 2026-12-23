@@ -666,7 +666,15 @@
     "openSettings": "Mở Cài đặt",
     "notNow": "Để sau",
     "limit": "Tối đa {{count}} ảnh",
-    "uploadFailed": "Không tải được ảnh. Kiểm tra kết nối và thử lại."
+    "uploadFailed": "Không tải được ảnh. Kiểm tra kết nối và thử lại.",
+    "row": "Ảnh",
+    "sourceTitle": "Thêm ảnh",
+    "camera": "Chụp ảnh",
+    "library": "Chọn từ thư viện",
+    "remove": "Bỏ ảnh",
+    "retry": "Tải ảnh lỗi. Bấm để thử lại.",
+    "pickFailed": "Không mở được ảnh. Vui lòng thử lại.",
+    "retryToast": "Không tải được {{count}} ảnh."
   },
   "bugReport": {
     "title": "Báo lỗi",

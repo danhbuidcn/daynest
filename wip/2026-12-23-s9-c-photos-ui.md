@@ -31,9 +31,18 @@ Vai: mobile-dev
 ## Mục: Ảnh ở form khoản chi
 Vai: mobile-dev
 Phụ thuộc: Module ảnh
-- [ ] Dòng Ảnh + đếm n/3, hộp chọn nguồn giữa màn, hàng ảnh 72×72, nút ×, tải khi bấm Lưu, lỗi → dấu ! + Thử lại (A1–A6)
-- [ ] Icon ảnh ở dòng khoản chi; xoá khoản chi / nhóm → file vào hàng đợi dọn
+- [x] Dòng Ảnh + đếm n/3, hộp chọn nguồn giữa màn, hàng ảnh 72×72, nút ×, tải khi bấm Lưu, lỗi → dấu ! + Thử lại (A1–A6)
+- [x] Icon ảnh ở dòng khoản chi; xoá khoản chi / nhóm → file vào hàng đợi dọn
 ### Kết quả
+- Mới: `features/attachments/usePhotoDraft.ts` (ảnh chờ Lưu, ảnh đánh dấu xoá, commit từng ảnh), `PhotoRow.tsx` (72×72, nút ×, vòng xoay, dấu ! bấm để thử lại), `PhotoField.tsx` (dòng Ảnh n/3, hộp chọn nguồn giữa màn, hộp quyền máy ảnh). Khoá i18n `attachments.*` (en + vi).
+- `app/expense/edit.tsx`: Lưu khoản chi trước, tải ảnh sau; ảnh lỗi → form ở lại, toast lỗi, bấm ! hoặc Lưu để thử lại (không ghi lại khoản chi). Ảnh đủ 3 → dòng mờ, bấm báo "Tối đa 3 ảnh".
+- Icon ảnh ở dòng khoản chi (`ExpenseSummary`, `CategoryExpensesDialog`): `fetchExpenses` thêm `attachments(count)` → `Expense.photoCount`.
+- Xoá khoản chi / nhóm: `api.ts` lấy đường dẫn ảnh, xoá dòng, rồi `removeFiles` (lỗi thì trigger DB đã xếp hàng dọn).
+- Kiểm: typecheck, lint (0 lỗi), 330 test xanh. Chưa chạy trên máy thật / emulator.
+- Quyết định tự chọn: khoản chi lặp lại mới (thành luật) ẩn dòng Ảnh vì các khoản sinh ra có id khác. Xoá dòng trước, file sau (xoá file trước mà xoá dòng lỗi sẽ mất ảnh). Không làm Jest cho hook (cần mock Supabase; hàm thuần đã có test ở mục trước).
+- Việc còn lại: mục note dùng lại `usePhotoDraft` / `PhotoRow`.
+- Kinh nghiệm: không có gì mới.
+- Đã dọn: không có tiến trình nền.
 
 ## Mục: Ảnh ở note + xem lớn
 Vai: mobile-dev

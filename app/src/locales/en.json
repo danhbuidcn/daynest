@@ -666,7 +666,15 @@
     "openSettings": "Open Settings",
     "notNow": "Not now",
     "limit": "At most {{count}} photos",
-    "uploadFailed": "Could not upload the photo. Check your connection and try again."
+    "uploadFailed": "Could not upload the photo. Check your connection and try again.",
+    "row": "Photos",
+    "sourceTitle": "Add a photo",
+    "camera": "Take a photo",
+    "library": "Choose from library",
+    "remove": "Remove photo",
+    "retry": "Upload failed. Tap to retry.",
+    "pickFailed": "Could not open the photo. Please try again.",
+    "retryToast": "Could not upload {{count}} photo(s)."
   },
   "bugReport": {
     "title": "Report a problem",

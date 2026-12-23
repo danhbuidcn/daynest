@@ -16,6 +16,8 @@ export type Expense = {
   updatedAt: string;
   // Set on expenses the app wrote from a recurring rule (null once the rule is deleted).
   recurrenceId: string | null;
+  // How many photos are attached (the list shows an icon when > 0).
+  photoCount: number;
 };
 
 export type ExpenseCategory = {
