@@ -4,6 +4,7 @@ Mỗi việc 1 file `<ngày>-<tên-tiếng-anh>.md`. Việc mới: tạo file m�
 
 | Ngày | Việc | Trạng thái | File |
 | --- | --- | --- | --- |
+| 2026-12-23 | S9-F: Kiểm thử sprint 9 trên máy ảo + build APK cho owner | 🔄 đang làm | [2026-12-23-s9-f-qa.md](2026-12-23-s9-f-qa.md) |
 | 2026-12-23 | S9-E: Mic ở form khoản chi + ghi chú (bước 1 + 8) | ✅ xong | [2026-12-23-s9-e-voice-input.md](2026-12-23-s9-e-voice-input.md) |
 | 2026-12-23 | S9-C: Ảnh ở khoản chi + note (bước 3–6) | ✅ xong | [2026-12-23-s9-c-photos-ui.md](2026-12-23-s9-c-photos-ui.md) |
 | 2026-12-23 | S9-A: Thêm nhập ghi chú bằng giọng nói vào spec + mockup + plan code | ✅ xong | [2026-12-23-s9-a-voice-notes-spec.md](2026-12-23-s9-a-voice-notes-spec.md) |
