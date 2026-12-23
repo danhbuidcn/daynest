@@ -4,6 +4,7 @@ Mỗi việc 1 file `<ngày>-<tên-tiếng-anh>.md`. Việc mới: tạo file m�
 
 | Ngày | Việc | Trạng thái | File |
 | --- | --- | --- | --- |
+| 2026-12-23 | S9-J: Đưa migration dọn file sót lên Supabase thật | ✅ xong | [2026-12-23-s9-j-migrate-cleanup-prod.md](2026-12-23-s9-j-migrate-cleanup-prod.md) |
 | 2026-12-23 | S9-H: Đưa migration ảnh S9 lên Supabase thật | ✅ xong | [2026-12-23-s9-h-migrate-prod.md](2026-12-23-s9-h-migrate-prod.md) |
 | 2026-12-23 | S9-G: Build lại APK thử, chép ra chỗ cố định | ✅ xong | [2026-12-23-s9-g-rebuild-apk.md](2026-12-23-s9-g-rebuild-apk.md) |
 | 2026-12-23 | S9-F: Kiểm thử sprint 9 trên máy ảo + build APK cho owner | ✅ xong | [2026-12-23-s9-f-qa.md](2026-12-23-s9-f-qa.md) |
