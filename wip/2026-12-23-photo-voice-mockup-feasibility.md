@@ -1,13 +1,5 @@
 # Chụp ảnh (Chi tiêu, Ghi chú) + nhập Chi tiêu bằng giọng nói — mockup, plan, khả thi
 
-## Handoff
-2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context). Cập nhật lần 4.
-- Xong: BA (spec), Architect (feasibility), Designer ô 1 mockup + ô 2 kiểm bằng trình duyệt (sửa 4 lỗi, commit `b5c9e61`) + ô 3 [s9-code-plan](2026-12-23-s9-code-plan.md).
-- Tiếp theo: ô 4 — đổi dòng việc này ở `wip/index.md` sang `✅ xong`; viết `### Kết quả` mục Designer (quyết định tự chọn: các hộp ở giữa màn dù spec §4.1 ghi "tấm chọn"; nút mic tròn cạnh số tiền; ô điền từ giọng viền trái primary; đếm `n/3`; lời khách: pop up giữa màn, không đè chữ/nút — đã đo 0 phần tử tràn ở VI + EN; chưa có `taste.md`; `Kinh nghiệm:` inline `onclick` gán biến tên `lang` sẽ gán vào `element.lang`); xoá `## Handoff`; viết `## MR` (Title `docs: add sprint 9 photo and voice mockups, feasibility and code plan`); commit chung với index.
-- Đã dọn: server 8791 đã tắt, trình duyệt đã đóng, `.playwright-mcp/` đã xoá. Profile `AI_coordinator/projects/daynest/profile.md` vẫn thiếu (tạo từ `profiles/_template.md` nếu còn context).
-- Quyết định đã chọn ở mockup: hộp chọn nguồn ảnh, hỏi quyền, "Đang nghe" đều ở **giữa màn** (design-system "Hộp chọn"; spec §4.1 ghi "tấm chọn" — ghi vào Kết quả); nút mic tròn cạnh số tiền; ô điền từ giọng có viền trái màu primary + nền nhạt; dòng Ảnh có đếm `n/3`.
-- Lời khách áp dụng (customer-feedback, vai Designer): pop up luôn ở giữa màn; không đè chữ/nút; daynest chưa có `taste.md`. Chưa tạo profile `AI_coordinator/projects/daynest/profile.md` (thiếu) — tạo từ `profiles/_template.md`.
-
 Lịch: ba → architect → designer
 Nhánh: docs/photo-voice-mockup
 Model: opus — việc thiết kế + điều tra kiến trúc
@@ -58,5 +50,37 @@ Phụ thuộc: Điều tra khả thi
 - [x] Mockup HTML `docs/specs/sprint-9/design/mockups.html`: form Chi tiêu có nút ảnh + mic, đang nghe, kết quả điền sẵn, lỗi quyền; Ghi chú có ảnh; xem ảnh lớn; VI + EN — 18 màn, nút VI/EN, commit `e38864b`
 - [x] Mở mockup bằng trình duyệt, chụp màn kiểm không vỡ bố cục — Playwright 1400 px, chụp cả trang VI + EN; sửa 4 lỗi: nút VI/EN không chạy (trong `onclick`, `lang` trỏ vào `button.lang` → thêm `setLang()`), 4 khối hộp thoại/danh sách dựng 1 lần nên EN còn 13 chữ Việt (đổi thành hàm), "Thử lại" ở toast A6 xuống 2 dòng (`nowrap`), thẻ ghi chú C3 tràn mép phải (`minmax(0, 1fr)`). Đo lại: 18 màn, 0 phần tử tràn khung máy, 0 chữ Việt ở EN, 0 `undefined`
 - [x] Viết plan code `wip/2026-12-23-s9-code-plan.md` (các bước, mỗi bước ≤ 1 ngày) — chỉ plan, chưa làm — [s9-code-plan](2026-12-23-s9-code-plan.md): 10 bước, ~8 ngày; bước 1 = spike nhận giọng 0,5 ngày (sai > 4/20 câu → dừng, báo owner)
-- [ ] Cập nhật dòng ở `wip/index.md` sang ✅ xong
-### MR
+- [x] Cập nhật dòng ở `wip/index.md` sang ✅ xong — đổi trong commit cuối cùng với `## MR`
+
+## Kết quả
+- Mockup: [sprint-9/design/mockups.html](../docs/specs/sprint-9/design/mockups.html) — 18 màn, VI + EN. Plan code: [s9-code-plan](2026-12-23-s9-code-plan.md) — 10 bước, ~8 ngày.
+- **Quyết định tự chọn** (Designer):
+  - Hộp chọn nguồn ảnh, hỏi quyền, "Đang nghe" đặt ở **giữa màn** (theo design-system "Hộp chọn" và lời khách). Lệch: spec §4.1 ghi "tấm chọn" (sheet từ dưới lên) — owner xem lúc demo.
+  - Nút mic tròn đặt cạnh ô số tiền.
+  - Ô được điền từ giọng nói: viền trái màu primary + nền nhạt, để người dùng biết ô nào cần xem lại.
+  - Dòng Ảnh có đếm `n/3`.
+- Lời khách (vai Designer, `customer-feedback.md`):
+  - "Pop up ở giữa màn" → mọi hộp thoại ở giữa màn.
+  - "Không đè chữ/nút" → đo bằng Playwright: 0 phần tử tràn khung máy ở VI + EN.
+- Chưa có `taste.md` cho daynest. Đã tạo profile `AI_coordinator/projects/daynest/profile.md` (ngoài git).
+- Cần PO: Q1–Q4 ở [sprint-9 §7](../docs/specs/sprint-9/index.md#7-câu-hỏi-cho-owner) (xem mục BA).
+- Còn lại: chưa code; bước 1 của plan code = spike nhận giọng trên máy thật.
+- Đã dọn: server 8791 tắt, trình duyệt đóng, `.playwright-mcp/` xoá.
+- Kinh nghiệm: trong `onclick` inline, gọi biến tên `lang` sẽ trỏ vào `element.lang` của nút, không phải biến toàn cục — đặt hàm riêng (`setLang()`).
+
+## MR
+Title: docs: add sprint 9 photo and voice mockups, feasibility and code plan
+
+### Summary
+- `docs/specs/sprint-9/index.md`: spec chụp/chọn ảnh cho Chi tiêu + Ghi chú, nhập Chi tiêu bằng giọng nói; 10 việc, 14 tình huống lỗi (VI + EN), 12 tiêu chí nghiệm thu, 4 câu hỏi cho owner.
+- `docs/specs/sprint-9/feasibility.md`: khả thi, 0 đ/tháng, không cần server mới. Ảnh lưu Supabase Storage (bucket riêng tư `attachments`, bảng `attachments`), nén 1280 px/q0,7; giọng nói dùng nhận giọng của máy (`expo-speech-recognition`); tách số tiền bằng hàm luật TS.
+- `docs/specs/sprint-9/design/mockups.html`: 18 màn mockup, nút đổi VI/EN.
+- `wip/2026-12-23-s9-code-plan.md`: plan code 10 bước, ~8 ngày.
+
+### Impact
+- Chỉ tài liệu (`docs/`, `wip/`). Không đổi code app, không migration, không release.
+- Rủi ro đã ghi: Storage 1 GB gói Free ≈ 6.500 ảnh cả app → cần giới hạn mỗi user (Q4).
+
+### Note
+- Kiểm thử: mở mockup bằng Playwright 1400 px, VI + EN: 18 màn, 0 phần tử tràn, 0 chữ Việt ở EN. Nén thử 4 ảnh 3840×2160 → 30–233 KB. Bộ tách số tiền mẫu đúng 21/21 câu.
+- Chờ owner trả lời Q1–Q4 (spec §7) trước khi code.
