@@ -32,13 +32,13 @@ Vai: designer
 
 Title: docs(s9): add voice input for notes to spec, mockup and code plan
 
-## Summary
+#### Summary
 - Spec Sprint 9: add N1–N4 (mic button in note editor, listening dialog, insert text at cursor, language follows Settings) and acceptance criteria AC-N1…AC-N4; record Q1–Q4 as decided by the owner.
 - Mockup: new group E (E1–E5) for the note mic, VI + EN; mic button added to the editor toolbar.
 - Code plan: step 8 now covers the note mic (+0.5 day), status "approved, in progress".
 
-## Impact
+#### Impact
 Docs and static mockup only. No app, DB or release change.
 
-## Note
+#### Note
 Tested by opening `mockups.html` over local http in a browser: 23 phones render in VI and EN, no element overflows the phone frame (script check), E3 screenshot checked.
