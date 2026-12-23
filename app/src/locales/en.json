@@ -686,6 +686,24 @@
     "leaveTitle": "Some photos were not uploaded",
     "leaveText": "Leave now and those photos are lost."
   },
+  "voice": {
+    "micTitle": "Microphone access needed",
+    "micText": "Please allow microphone access in Settings to use voice input.",
+    "openSettings": "Open Settings",
+    "close": "Close",
+    "listening": "Listening…",
+    "example": "Example: coffee 35 thousand",
+    "noteExample": "Example: buy milk, then call Mom",
+    "tooLong": "The note is too long to add this text.",
+    "done": "Done",
+    "cancel": "Cancel",
+    "button": "Voice input",
+    "filled": "Filled in from your voice. Please check before saving.",
+    "noAmount": "Couldn't hear the amount. Please say it again or type it.",
+    "silence": "Didn't catch that. Please try again.",
+    "unavailable": "Voice input isn't available on this device.",
+    "offline": "Voice input needs an internet connection."
+  },
   "bugReport": {
     "title": "Report a problem",
     "body": "Description",

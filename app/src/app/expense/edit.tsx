@@ -25,6 +25,8 @@ import { MiniCalendarPicker } from '@/features/expenses/MiniCalendarPicker';
 import { EXPENSES_KEY, hideExpense, useExpenseCategories, useExpenseWrites, useExpensesInRange } from '@/features/expenses/useExpenses';
 import { PhotoField } from '@/features/attachments/PhotoField';
 import { usePhotoDraft } from '@/features/attachments/usePhotoDraft';
+import { useVoice } from '@/features/voice/useVoice';
+import { voiceSupported } from '@/features/voice/useVoiceInput';
 import { useErrorToast } from '@/features/network/useErrorToast';
 import { useOnline } from '@/features/network/useOnline';
 import { isoDate, parseIsoDate, weekdayOf } from '@/lib/calendar/monthGrid';
@@ -34,6 +36,8 @@ import { formatAmountInput, groupThousands, NOTE_MAX, parseAmount, relativeDay }
 import { anchorOf, nextDueDate, type Frequency } from '@/lib/expenses/recurrence';
 import type { SolarDate } from '@/lib/lunar';
 import { DEFAULT_LIMITS } from '@/lib/attachments';
+import { parseSpokenExpense } from '@/lib/spokenAmount';
+import { applySpoken, type VoiceField } from '@/lib/voice';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
 // The expense is saved but some photos did not upload: the form stays open so the user can retry.
@@ -94,6 +98,9 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
   const [repeat, setRepeat] = useState<Frequency | 'none'>(initialRepeat);
   const [pickRepeat, setPickRepeat] = useState(false);
   const [written, setWritten] = useState(false);
+  // Fields the voice filled (accent border) and the note line under the card (spec S9 §4.2, §5).
+  const [voiced, setVoiced] = useState<ReadonlySet<VoiceField>>(new Set());
+  const [voiceNote, setVoiceNote] = useState<'filled' | 'noAmount' | null>(null);
   const draft = usePhotoDraft({ kind: 'expense', id: expense?.id ?? newId }, DEFAULT_LIMITS.expense, !!expense);
   // A repeating new expense becomes a rule: its generated rows get no photos.
   const photosAllowed = !!expense || repeat === 'none';
@@ -103,6 +110,23 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
   const amount = parseAmount(form.amount);
   const canSave = amount !== null && form.categoryId !== null && !busy && !offline;
   const category = categories.find((c) => c.id === form.categoryId);
+
+  const typed = (field: VoiceField) => {
+    if (!voiced.has(field)) return;
+    const next = new Set(voiced);
+    next.delete(field);
+    setVoiced(next);
+  };
+
+  const onSpoken = (text: string) => {
+    const named = categories.map((c) => ({ id: c.id, name: categoryName(t, c) }));
+    const spoken = parseSpokenExpense(text, named);
+    const { patch, filled } = applySpoken(form, voiced, spoken);
+    setForm({ ...form, ...patch });
+    setVoiced(new Set([...voiced, ...filled]));
+    setVoiceNote(spoken.amount === null ? 'noAmount' : 'filled');
+  };
+  const voice = useVoice({ onText: onSpoken, example: t('voice.example') });
 
   const input = (): api.ExpenseInput => ({
     categoryId: form.categoryId!,
@@ -218,18 +242,31 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
         </AppText>
         <TextInput
           value={form.amount}
-          onChangeText={(text) => setForm({ ...form, amount: formatAmountInput(text) })}
+          onChangeText={(text) => {
+            typed('amount');
+            setForm({ ...form, amount: formatAmountInput(text) });
+          }}
           keyboardType="number-pad"
           autoFocus={!expense}
           placeholder="0"
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={t('expenses.form.amount')}
-          style={[styles.amountInput, form.kind === 'income' && styles.amountIncome]}
+          style={[styles.amountInput, form.kind === 'income' && styles.amountIncome, voiced.has('amount') && styles.voiced]}
         />
+        {voiceSupported() ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('voice.button')} onPress={voice.open} hitSlop={8} style={styles.mic}>
+            <Icon name="mic" size={22} color={colors.primaryDark} />
+          </Pressable>
+        ) : null}
       </View>
+      {voiceNote ? (
+        <AppText variant="caption" color={voiceNote === 'noAmount' ? colors.error : colors.primaryDark} style={styles.center}>
+          {t(voiceNote === 'noAmount' ? 'voice.noAmount' : 'voice.filled')}
+        </AppText>
+      ) : null}
 
       <View style={styles.card}>
-        <Pressable accessibilityRole="button" onPress={() => setPickCategory(true)} style={styles.row}>
+        <Pressable accessibilityRole="button" onPress={() => setPickCategory(true)} style={[styles.row, voiced.has('category') && styles.voicedRow]}>
           <CategoryIcon category={category} size={24} />
           <AppText numberOfLines={1} color={category ? undefined : colors.textMuted} style={styles.grow}>
             {category ? categoryName(t, category) : t('expenses.form.pickCategory')}
@@ -250,10 +287,13 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
             <Icon name="chevron" size={18} color={colors.textMuted} />
           </Row>
         )}
-        <Row icon="note">
+        <Row icon="note" highlight={voiced.has('note')}>
           <TextInput
             value={form.note}
-            onChangeText={(note) => setForm({ ...form, note })}
+            onChangeText={(note) => {
+              typed('note');
+              setForm({ ...form, note });
+            }}
             maxLength={NOTE_MAX}
             placeholder={t('expenses.form.notePlaceholder')}
             placeholderTextColor={colors.textMuted}
@@ -271,6 +311,7 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
         visible={pickCategory}
         selected={form.categoryId}
         onSelect={(categoryId) => {
+          typed('category');
           setForm({ ...form, categoryId });
           setPickCategory(false);
         }}
@@ -303,6 +344,7 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
         }}
         onClose={() => setPickRepeat(false)}
       />
+      {voice.dialogs}
       <ConflictDialog
         visible={conflict}
         onReload={() => {
@@ -316,11 +358,11 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
   );
 }
 
-function Row({ icon, onPress, children }: { icon: IconName; onPress?: () => void; children: ReactNode }) {
+function Row({ icon, onPress, highlight, children }: { icon: IconName; onPress?: () => void; highlight?: boolean; children: ReactNode }) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={[styles.row, styles.divider]}>
+    <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={[styles.row, styles.divider, highlight && styles.voicedRow]}>
       <Icon name={icon} size={22} color={colors.primaryDark} />
       {children}
     </Pressable>
@@ -341,6 +383,9 @@ const useStyles = makeStyles(({ colors, shadow, type }) => ({
     borderBottomWidth: 2,
     borderBottomColor: colors.primary,
   },
+  voiced: { backgroundColor: colors.primarySoft, borderRadius: radius.icon },
+  voicedRow: { backgroundColor: colors.primarySoft, marginHorizontal: -space.sm, paddingHorizontal: space.sm, borderRadius: radius.icon },
+  mic: { position: 'absolute', right: space.lg, top: space.sm, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   amountIncome: { color: colors.primaryDark },
   card: { backgroundColor: colors.surface, borderRadius: radius.card, paddingVertical: space.xs, paddingHorizontal: space.lg, ...shadow },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md },

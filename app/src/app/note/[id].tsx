@@ -35,7 +35,9 @@ import {
   useNote,
   useTrashNote,
 } from "@/features/notes/useNotes";
+import { useVoice } from "@/features/voice/useVoice";
 import { toHex } from "@/lib/colors";
+import { insertAt } from "@/lib/voice";
 import {
   CHECKLIST_MAX_ITEMS,
   NOTE_BODY_MAX,
@@ -116,6 +118,24 @@ function NoteEditor({
   const leaving = useRef(false);
   const pendingLeave = useRef<(() => void) | null>(null);
   const category = categories.find((c) => c.id === draft.categoryId);
+
+  // Spoken text goes into the body at the caret; refs keep the latest draft and caret for the async result.
+  const draftRef = useRef(draft);
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
+  const caret = useRef<{ start: number; end: number } | null>(null);
+  const voice = useVoice({
+    example: t("voice.noteExample"),
+    onText: (text) => {
+      const d = draftRef.current;
+      const sel = caret.current ?? { start: d.body.length, end: d.body.length };
+      const r = insertAt(d.body, text, sel.start, sel.end);
+      if (r.text.length > NOTE_BODY_MAX) return toast(t("voice.tooLong"), "error");
+      caret.current = { start: r.caret, end: r.caret };
+      setDraft({ ...d, body: r.text });
+    },
+  });
 
   const leaveNow = useCallback(() => {
     leaving.current = true;
@@ -214,6 +234,9 @@ function NoteEditor({
             placeholder={t("notes.bodyPlaceholder")}
             placeholderTextColor={colors.textMuted}
             maxLength={NOTE_BODY_MAX}
+            onSelectionChange={(e) => {
+              caret.current = e.nativeEvent.selection;
+            }}
             multiline
             scrollEnabled={false}
             style={styles.body}
@@ -244,6 +267,16 @@ function NoteEditor({
           >
             <Icon name="checklist" size={22} color={colors.primaryDark} />
           </Pressable>
+          {voice.supported ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("voice.button")}
+              onPress={voice.open}
+              style={styles.tool}
+            >
+              <Icon name="mic" size={22} color={colors.primaryDark} />
+            </Pressable>
+          ) : null}
           <PhotoField draft={photos} limit={NOTE_PHOTO_MAX} layout="button" onRetry={() => void flushPhotos()} />
           <Chip
             label={category ? category.name : t("notes.addCategory")}
@@ -341,6 +374,7 @@ function NoteEditor({
           leaveNow();
         }}
       />
+      {voice.dialogs}
       <ConflictDialog
         visible={editor.conflict.visible}
         onReload={() => void editor.conflict.onReload()}
