@@ -4,6 +4,7 @@ Mỗi việc 1 file `<ngày>-<tên-tiếng-anh>.md`. Việc mới: tạo file m�
 
 | Ngày | Việc | Trạng thái | File |
 | --- | --- | --- | --- |
+| 2026-12-23 | S9-I: Dọn file ảnh sót khi app tắt giữa lúc xoá | 🔄 đang làm | [2026-12-23-s9-i-orphan-file-cleanup.md](2026-12-23-s9-i-orphan-file-cleanup.md) |
 | 2026-12-23 | S9-G: Build lại APK thử, chép ra chỗ cố định | ✅ xong | [2026-12-23-s9-g-rebuild-apk.md](2026-12-23-s9-g-rebuild-apk.md) |
 | 2026-12-23 | S9-F: Kiểm thử sprint 9 trên máy ảo + build APK cho owner | ✅ xong | [2026-12-23-s9-f-qa.md](2026-12-23-s9-f-qa.md) |
 | 2026-12-23 | S9-E: Mic ở form khoản chi + ghi chú (bước 1 + 8) | ✅ xong | [2026-12-23-s9-e-voice-input.md](2026-12-23-s9-e-voice-input.md) |
