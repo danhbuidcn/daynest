@@ -19,14 +19,14 @@ Vai: release-manager
 ### MR
 Title: docs(wip): s9-g rebuild test APK
 
-## Summary
+#### Summary
 - Build lại APK thử v8.0.0 (versionCode 14) bằng `npm run release`, chép ra thư mục cố định ngoài worktree.
 - Ghi kích thước và sha256 vào plan; đánh dấu việc xong trong `wip/index.md`.
 
-## Impact
+#### Impact
 - Chỉ đổi file `wip/`. Không đổi code, DB, version.
 
-## Note
+#### Note
 - Build thành công (12m37s), `apksigner verify` pass. Chưa cài lên máy thật.
 
 ## Kết quả
