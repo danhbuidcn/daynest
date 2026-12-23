@@ -51,7 +51,7 @@ Form khoản chi / editor note
 
 - Ảnh chỉ được tải lên **khi bấm Lưu** (thêm mới chưa có `id` trên server; huỷ form thì không tốn dung lượng).
 - *Giả định:* tối đa **3 ảnh / khoản chi**, **5 ảnh / note** (xem [Q1](#7-câu-hỏi-cho-owner)). Đủ số → nút Ảnh mờ + "Tối đa 3 ảnh".
-- Note vào thùng rác → ảnh giữ nguyên; xoá vĩnh viễn (hoặc tự dọn sau 30 ngày) → ảnh bị xoá.
+- Note vào thùng rác → ảnh giữ nguyên; xoá vĩnh viễn → ảnh bị xoá (app chưa có tự dọn thùng rác — [feasibility §1](feasibility.md#1-ảnh)).
 
 ### 4.2 Giọng nói
 
@@ -100,7 +100,7 @@ Ví dụ tách câu (bản đầy đủ: [feasibility.md §3](feasibility.md#3-t
 
 | Mã | Given / When / Then |
 | --- | --- |
-| AC-P1 | Given form thêm khoản chi 35.000 ₫ · When chụp 1 ảnh rồi bấm Lưu · Then mở lại khoản chi thấy 1 ảnh nhỏ; file trên Storage nằm ở `expense-photos/<user_id>/…`, cạnh dài ≤ 1280 px, ≤ 300 KB |
+| AC-P1 | Given form thêm khoản chi 35.000 ₫ · When chụp 1 ảnh rồi bấm Lưu · Then mở lại khoản chi thấy 1 ảnh nhỏ; file trên Storage nằm ở `attachments/<user_id>/<id>.jpg`, cạnh dài ≤ 1280 px, ≤ 300 KB |
 | AC-P2 | Given note "Công thức bánh" · When chọn 2 ảnh từ thư viện, Lưu · Then thẻ note ở danh sách có icon ảnh, mở note thấy 2 ảnh |
 | AC-P3 | Given khoản chi có 3 ảnh · When bấm nút Ảnh · Then nút mờ, hiện "Tối đa 3 ảnh" |
 | AC-P4 | Given khoản chi có 2 ảnh · When xoá khoản chi · Then 2 file trên Storage bị xoá (đếm object = 0) |
