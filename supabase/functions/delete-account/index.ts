@@ -1,8 +1,8 @@
-// Deletes the caller's own account: bug-report images first (Storage has no cascade), then the auth user,
+// Deletes the caller's own account: bug-report and attachment images first (Storage has no cascade), then the auth user,
 // whose foreign keys remove every row. Safe to call again after a failure. Spec: docs/specs/sprint-7/design/db.md
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const BUCKET = 'bug-reports';
+const BUCKETS = ['bug-reports', 'attachments'];
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -18,20 +18,22 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   try {
-    // Images live in <user_id>/<report_id>/<n>.jpg; list() returns folders (id === null) next to files.
-    const stack = [userId];
-    while (stack.length > 0) {
-      const prefix = stack.pop()!;
-      const paths: string[] = [];
-      for (let offset = 0; ; offset += 100) {
-        const { data: entries, error } = await admin.storage.from(BUCKET).list(prefix, { limit: 100, offset });
-        if (error) throw error;
-        for (const entry of entries ?? []) (entry.id === null ? stack : paths).push(`${prefix}/${entry.name}`);
-        if (!entries || entries.length < 100) break;
-      }
-      if (paths.length > 0) {
-        const { error } = await admin.storage.from(BUCKET).remove(paths);
-        if (error) throw error;
+    for (const bucket of BUCKETS) {
+      // Images live in <user_id>/<report_id>/<n>.jpg; list() returns folders (id === null) next to files.
+      const stack = [userId];
+      while (stack.length > 0) {
+        const prefix = stack.pop()!;
+        const paths: string[] = [];
+        for (let offset = 0; ; offset += 100) {
+          const { data: entries, error } = await admin.storage.from(bucket).list(prefix, { limit: 100, offset });
+          if (error) throw error;
+          for (const entry of entries ?? []) (entry.id === null ? stack : paths).push(`${prefix}/${entry.name}`);
+          if (!entries || entries.length < 100) break;
+        }
+        if (paths.length > 0) {
+          const { error } = await admin.storage.from(bucket).remove(paths);
+          if (error) throw error;
+        }
       }
     }
 
