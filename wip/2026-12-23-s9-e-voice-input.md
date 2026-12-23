@@ -53,7 +53,27 @@ Quyết định tự chọn:
 Chưa làm: chưa thử trên máy thật (cần người nói); owner thử khi cài APK.
 Kinh nghiệm: không có gì mới.
 
+### Kết quả
+Đã làm (2026-12-23):
+- `app/src/app/note/[id].tsx`: nút mic trong thanh công cụ (cạnh checklist/ảnh), ẩn khi máy không hỗ trợ. Chữ nghe được chèn tại con trỏ (thay vùng đang chọn) bằng `insertAt`; con trỏ nhảy ra sau chữ mới. Dùng chung `useVoice`; ngôn ngữ theo Cài đặt.
+- Khoá i18n mới (vi + en): `voice.noteExample`, `voice.tooLong` (quá `NOTE_BODY_MAX` thì không chèn, báo toast).
+- `typecheck`, `lint` (0 lỗi), `npm test` (339) xanh.
+Quyết định tự chọn: chỉ chèn vào phần thân ghi chú, không vào checklist.
+Chưa làm: chưa thử trên máy thật (cần người nói); owner thử khi cài APK.
+Kinh nghiệm: không có gì mới
 ### MR
+Title: feat(app): voice input in the note editor (mic button, insert at caret)
+
+Summary
+- Nút mic ở thanh công cụ ghi chú; chữ nghe được chèn tại con trỏ trong thân ghi chú.
+- Dùng chung `useVoice` với form khoản chi; ngôn ngữ nhận = ngôn ngữ Cài đặt (VI/EN).
+- Thêm khoá i18n `voice.noteExample`, `voice.tooLong`.
+
+Impact
+- Chỉ màn ghi chú `note/[id].tsx` và 2 file locale. Không đổi DB, không migration.
+
+Note
+- Test: `npm run typecheck && npm run lint && npm test` xanh (339 test). Chưa thử nói thật trên máy.
 Title: feat(app): voice input in expense form and notes (mic button, listening dialog, spoken amount)
 
 ## Summary
