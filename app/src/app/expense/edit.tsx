@@ -23,6 +23,8 @@ import { CategoryIcon } from '@/features/expenses/ExpenseSummary';
 import { ExpenseCategoryPicker } from '@/features/expenses/ExpenseCategoryPicker';
 import { MiniCalendarPicker } from '@/features/expenses/MiniCalendarPicker';
 import { EXPENSES_KEY, hideExpense, useExpenseCategories, useExpenseWrites, useExpensesInRange } from '@/features/expenses/useExpenses';
+import { PhotoField } from '@/features/attachments/PhotoField';
+import { usePhotoDraft } from '@/features/attachments/usePhotoDraft';
 import { useErrorToast } from '@/features/network/useErrorToast';
 import { useOnline } from '@/features/network/useOnline';
 import { isoDate, parseIsoDate, weekdayOf } from '@/lib/calendar/monthGrid';
@@ -31,7 +33,11 @@ import { success } from '@/lib/haptics';
 import { formatAmountInput, groupThousands, NOTE_MAX, parseAmount, relativeDay } from '@/lib/expenses';
 import { anchorOf, nextDueDate, type Frequency } from '@/lib/expenses/recurrence';
 import type { SolarDate } from '@/lib/lunar';
+import { DEFAULT_LIMITS } from '@/lib/attachments';
 import { makeStyles, radius, space, useTheme } from '@/theme';
+
+// The expense is saved but some photos did not upload: the form stays open so the user can retry.
+class PhotoUploadError extends Error {}
 
 const NO_DATE = { year: 1900, month: 1, day: 1 };
 
@@ -87,6 +93,10 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
   const [conflict, setConflict] = useState(false);
   const [repeat, setRepeat] = useState<Frequency | 'none'>(initialRepeat);
   const [pickRepeat, setPickRepeat] = useState(false);
+  const [written, setWritten] = useState(false);
+  const draft = usePhotoDraft({ kind: 'expense', id: expense?.id ?? newId }, DEFAULT_LIMITS.expense, !!expense);
+  // A repeating new expense becomes a rule: its generated rows get no photos.
+  const photosAllowed = !!expense || repeat === 'none';
 
   const today = todayIn(settings.timeZone);
   const offline = !canWrite;
@@ -111,7 +121,8 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
       toast(t(done));
       router.back();
     } catch (e) {
-      if (e instanceof ConflictError) setConflict(true);
+      if (e instanceof PhotoUploadError) toast(t('attachments.retryToast', { count: e.message }), 'error');
+      else if (e instanceof ConflictError) setConflict(true);
       else if (e instanceof ForbiddenError) await recheckSession();
       else failed('expenses.form.saveFailed')(e);
     } finally {
@@ -137,13 +148,21 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
 
   const onSave = () =>
     void run(async () => {
-      if (!expense && repeat !== 'none') {
-        await saveRule(repeat);
-        return;
+      if (!written) {
+        if (!expense && repeat !== 'none') {
+          await saveRule(repeat);
+          return;
+        }
+        await save.mutateAsync({ id: expense?.id ?? newId, updatedAt: expense?.updatedAt, input: input() });
+        // Editing a plain expense: it stays as it is and the rule continues from the next period.
+        if (expense && repeat !== 'none') await saveRule(repeat, nextDueDate(repeat, anchorOf(repeat, form.spentOn), form.spentOn));
+        setWritten(true);
       }
-      await save.mutateAsync({ id: expense?.id ?? newId, updatedAt: expense?.updatedAt, input: input() });
-      // Editing a plain expense: it stays as it is and the rule continues from the next period.
-      if (expense && repeat !== 'none') await saveRule(repeat, nextDueDate(repeat, anchorOf(repeat, form.spentOn), form.spentOn));
+      // Photos go up after the row exists (the DB checks the owner). Failures keep the form open.
+      if (photosAllowed && draft.hasChanges) {
+        const failed = await draft.commit();
+        if (failed > 0) throw new PhotoUploadError(String(failed));
+      }
     }, 'expenses.form.saved');
 
   // Gone at once with "Hoàn tác"; the write goes out when the undo window ends (spec S6 §5).
@@ -241,6 +260,11 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
             style={[styles.grow, styles.noteInput]}
           />
         </Row>
+        {photosAllowed ? (
+          <View style={styles.divider}>
+            <PhotoField draft={draft} limit={DEFAULT_LIMITS.expense} onRetry={onSave} />
+          </View>
+        ) : null}
       </View>
 
       <ExpenseCategoryPicker

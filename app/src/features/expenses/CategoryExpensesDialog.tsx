@@ -75,6 +75,7 @@ export function CategoryExpensesDialog({
                   <AppText numberOfLines={1} color={e.note ? colors.text : colors.textMuted} style={styles.grow}>
                     {e.note || t('expenses.noNote')}
                   </AppText>
+                  {e.photoCount > 0 ? <Icon name="image" size={16} color={colors.textMuted} /> : null}
                   {e.recurrenceId ? <Icon name="repeat" size={16} color={colors.textMuted} /> : null}
                   <AppText weight="bold" color={e.kind === 'income' ? colors.primaryDark : undefined}>{formatKindVnd(e.amount, e.kind)}</AppText>
                 </Pressable>

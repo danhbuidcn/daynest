@@ -7,6 +7,7 @@ export type Note = NoteContent & {
   pinned: boolean;
   deletedAt: string | null;
   updatedAt: string;
+  photoCount: number;
 };
 
 // What the editor writes: content + pin + category, no server-managed fields.
@@ -23,9 +24,12 @@ export type NoteTableRow = {
   pinned: boolean;
   deleted_at: string | null;
   updated_at: string;
+  attachments?: { count: number }[];
 };
 
 export const NOTE_COLUMNS = 'id, category_id, title, body, checklist, pinned, deleted_at, updated_at';
+// List queries also count photos for the card icon.
+export const NOTE_LIST_COLUMNS = `${NOTE_COLUMNS}, attachments(count)`;
 
 export function toNote(row: NoteTableRow): Note {
   return {
@@ -37,6 +41,7 @@ export function toNote(row: NoteTableRow): Note {
     pinned: row.pinned,
     deletedAt: row.deleted_at,
     updatedAt: row.updated_at,
+    photoCount: row.attachments?.[0]?.count ?? 0,
   };
 }
 

@@ -66,9 +66,12 @@ export function NoteCard({
         </View>
       ) : null}
       <View style={styles.foot}>
-        <AppText variant="caption" color={colors.textMuted}>
-          {dateLabel ? dateLabel(date) : date}
-        </AppText>
+        <View style={styles.meta}>
+          <AppText variant="caption" color={colors.textMuted}>
+            {dateLabel ? dateLabel(date) : date}
+          </AppText>
+          {note.photoCount > 0 ? <Icon name="image" size={14} color={colors.textMuted} /> : null}
+        </View>
         {onMore ? (
           <Pressable
             ref={moreRef}
@@ -101,5 +104,6 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
   title: { paddingRight: 18 },
   titleText: { fontSize: 15, lineHeight: 20 },
   progress: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 }));
