@@ -4,6 +4,7 @@ Mỗi việc 1 file `<ngày>-<tên-tiếng-anh>.md`. Việc mới: tạo file m�
 
 | Ngày | Việc | Trạng thái | File |
 | --- | --- | --- | --- |
+| 2026-12-23 | S9-C: Ảnh ở khoản chi + note (bước 3–6) | 🔄 đang làm | [2026-12-23-s9-c-photos-ui.md](2026-12-23-s9-c-photos-ui.md) |
 | 2026-12-23 | S9-A: Thêm nhập ghi chú bằng giọng nói vào spec + mockup + plan code | ✅ xong | [2026-12-23-s9-a-voice-notes-spec.md](2026-12-23-s9-a-voice-notes-spec.md) |
 | 2026-12-23 | Chụp ảnh (Chi tiêu, Ghi chú) + nhập Chi tiêu bằng giọng nói — mockup, plan, khả thi | ✅ xong | [2026-12-23-photo-voice-mockup-feasibility.md](2026-12-23-photo-voice-mockup-feasibility.md) |
 | 2026-11-04 | Bỏ tên gói `com.danhbuidcn.daynest` khỏi trang chính sách và xoá tài khoản | ✅ xong | [2026-11-04-remove-package-name-from-site.md](2026-11-04-remove-package-name-from-site.md) |
