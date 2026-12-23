@@ -4,6 +4,18 @@ Lịch: ba → architect → designer
 Nhánh: docs/photo-voice-mockup
 Model: opus — việc thiết kế + điều tra kiến trúc
 
+## Handoff
+2026-12-23 — phiên đầu dừng vì đầy context.
+- Xong: mục BA (spec [docs/specs/sprint-9/index.md](../docs/specs/sprint-9/index.md), commit `69660d9`).
+- Tiếp theo: mục Điều tra khả thi → viết `docs/specs/sprint-9/feasibility.md` (spec đã link sẵn tới `feasibility.md#1-ảnh`, `#2-giọng-nói`, `#3-tách-số-tiền-từ-câu-nói` → giữ đúng 3 tiêu đề `## 1. Ảnh`, `## 2. Giọng nói`, `## 3. Tách số tiền từ câu nói`). Sau đó mục Mockup và plan code (`wip/2026-12-23-s9-code-plan.md`, spec đã link tới).
+- Sửa nhỏ trong spec: AC-P1 ghi `expense-photos/<user_id>/…` → đổi theo bucket chốt ở feasibility (đề xuất 1 bucket `attachments`, đường dẫn `<user_id>/<attachment_id>.jpg` + ảnh nhỏ `_t.jpg`).
+- Dữ liệu đã tra (2026-12-23), dùng lại, khỏi tra lại:
+  - Supabase Free: Storage 1 GB, egress 5 GB + 5 GB cached/tháng, không bị tính tiền vượt — https://supabase.com/pricing , https://supabase.com/kb/faqs/platform/egress-cost . Pro 25 USD/tháng (đã có ở `docs/specs/architecture/supabase-plans.md`).
+  - Google Cloud STT v2: 0,016 USD/phút (500k phút đầu) — https://cloud.google.com/speech-to-text/pricing . OpenAI gpt-4o-mini-transcribe ước ~0,003 USD/phút (bên thứ ba) — https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe.md , https://www.economize.cloud/resources/open-ai/pricing/gpt-4o-mini-transcribe/ .
+  - `expo-speech-recognition` (jamsch, context7 `/jamsch/expo-speech-recognition`): dùng Android SpeechRecognizer / iOS SFSpeechRecognizer; có config plugin (thêm quyền micro); không chạy trong Expo Go → cần dev build (app đã prebuild, OK); `start({ lang: 'vi-VN', interimResults: true, contextualStrings })`; `requiresOnDeviceRecognition` (offline, cần gói ngôn ngữ); `getSupportedLocales()` trả rỗng trên Android ≤ 12; `continuous` không chạy Android ≤ 12. Chưa xác nhận hỗ trợ Expo SDK 57 → bước spike đầu plan code.
+  - App: `app.config.ts` khai `permissions` tường minh → phải thêm CAMERA / RECORD_AUDIO (qua plugin). Mẫu nén ảnh ở `app/src/features/bugReport/api.ts` (1600 px, JPEG 0,8). `parseAmount` ở `app/src/lib/expenses/index.ts:71` chỉ đọc chữ số; `MAX_AMOUNT = 100_000_000_000`. Xoá khoản chi có Hoàn tác (S6) → chỉ xoá file ảnh sau khi hết thời gian Hoàn tác.
+- Ước đã tính (kiểm lại khi viết): ảnh 1280 px JPEG 0,7 ≈ 150 KB + ảnh nhỏ 320 px ≈ 15 KB → 1 GB ≈ 6.000 ảnh; 2.000 user × 10 ảnh/tháng ≈ 3,3 GB/tháng → gói Free chỉ đủ giai đoạn đầu. STT đám mây: 2.000 user × 2 câu/ngày × 5 giây ≈ 10.000 phút/tháng ≈ 160 USD (Google) / ~30 USD (OpenAI). Đề xuất: nhận giọng của máy (0 đ) + bộ tách số tiền viết tay trong `app/src/lib/`; LLM để sau. Bảng DB đề xuất `attachments` (id, user_id, expense_id | note_id — đúng 1 cái, path, thumb_path, width, height, bytes, position, created_at, updated_at; RLS user_id; trigger giới hạn số ảnh).
+
 ## Input
 Owner (2026-12-23): "design mock up thêm tính năng: cho chụp ảnh ở phần chi tiêu, ghi chú; chi tiêu xử lý để cho phép nhận giọng nói; lên plan và điều tra độ khả thi".
 
