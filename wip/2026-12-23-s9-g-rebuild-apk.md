@@ -16,13 +16,6 @@ Vai: release-manager
 - [x] Build `npm run release`, kiểm chữ ký pass — BUILD SUCCESSFUL 12m37s; `apksigner verify` pass, chữ ký CN=Daynest
 - [x] Chép APK ra `/home/thuongbv/Downloads/daynest-apk/daynest-s9-test.apk` — 112188673 byte, sha256 `c2b754d3d5ce75fb2c48d3ea8e571f343c56c363347a5553541238eafae4b921`
 - [x] Đổi dòng `wip/index.md` sang ✅ xong
-## Kết quả
-- APK v8.0.0 (versionCode 14) build lại, chép ra `/home/thuongbv/Downloads/daynest-apk/daynest-s9-test.apk` (112188673 byte).
-- sha256: `c2b754d3d5ce75fb2c48d3ea8e571f343c56c363347a5553541238eafae4b921`.
-- Quyết định tự chọn: `npm ci` vì worktree chưa có node_modules; giới hạn Gradle `workers.max=2`, `-Xmx2g`. Không bump version, không tag, không release.
-- Đã dọn: `app/.env`, `app/dist`, `app/android` không commit (đã ignore); không còn tiến trình nền.
-- Kinh nghiệm: worktree mới cần `npm ci` trước `npm run release`.
-
 ### MR
 Title: docs(wip): s9-g rebuild test APK
 
@@ -35,3 +28,10 @@ Title: docs(wip): s9-g rebuild test APK
 
 ## Note
 - Build thành công (12m37s), `apksigner verify` pass. Chưa cài lên máy thật.
+
+## Kết quả
+- APK v8.0.0 (versionCode 14) build lại, chép ra `/home/thuongbv/Downloads/daynest-apk/daynest-s9-test.apk` (112188673 byte).
+- sha256: `c2b754d3d5ce75fb2c48d3ea8e571f343c56c363347a5553541238eafae4b921`.
+- Quyết định tự chọn: `npm ci` vì worktree chưa có node_modules; giới hạn Gradle `workers.max=2`, `-Xmx2g`. Không bump version, không tag, không release.
+- Đã dọn: `app/.env`, `app/dist`, `app/android` không commit (đã ignore); không còn tiến trình nền.
+- Kinh nghiệm: worktree mới cần `npm ci` trước `npm run release`.
