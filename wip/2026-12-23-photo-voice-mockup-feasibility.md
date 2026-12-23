@@ -1,5 +1,14 @@
 # Chụp ảnh (Chi tiêu, Ghi chú) + nhập Chi tiêu bằng giọng nói — mockup, plan, khả thi
 
+## Handoff
+2026-12-23 — dừng vì phiên quá dài (luật tiết kiệm context).
+- Xong: Mục "Phạm vi" (BA) và "Điều tra khả thi" (Architect) → [feasibility.md](../docs/specs/sprint-9/feasibility.md), commit `5a3aae1`.
+- Tiếp theo: Mục "Mockup và plan làm" (Designer), bắt đầu từ ô đầu tiên. Chưa có file `docs/specs/sprint-9/design/mockups.html`.
+- Gợi ý dựng mockup: chép kiểu từ [S8 mockups](../docs/specs/sprint-8/design/mockups.html) — CSS dòng 9–364 (token, `.phone` 360×780, `.frow` dòng 188, `.scrim`/`.dialog`), icon `I` + `sv()` dòng ~375, `phoneT` dòng 1115, form khoản chi `expForm8` dòng 1159. File S9 nên tự chứa (không cần bộ màu/font).
+- Quyết định đã chọn cho mockup: hộp chọn nguồn ảnh (Chụp ảnh / Chọn từ thư viện) ở **giữa màn** theo "Hộp chọn" của design-system (spec §4.1 ghi "tấm chọn" — ghi lại khi làm mockup); tấm "Đang nghe" giữa màn; câu chữ VI + EN lấy đúng từ [spec §3, §5](../docs/specs/sprint-9/index.md#5-trường-hợp-lỗi-và-trạng-thái).
+- Sau mockup: chụp màn bằng playwright, viết `wip/2026-12-23-s9-code-plan.md` (bước ≤ 1 ngày; bước 1 = spike nhận giọng trên máy thật 0,5 ngày — feasibility §2.2), rồi `## MR` + đổi dòng `wip/index.md` sang `✅ xong`.
+- Chưa tạo profile `AI_coordinator/projects/daynest/profile.md` (thiếu) — worker sau tạo từ `profiles/_template.md`.
+
 Lịch: ba → architect → designer
 Nhánh: docs/photo-voice-mockup
 Model: opus — việc thiết kế + điều tra kiến trúc
