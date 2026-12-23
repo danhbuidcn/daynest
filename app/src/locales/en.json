@@ -693,6 +693,8 @@
     "close": "Close",
     "listening": "Listening…",
     "example": "Example: coffee 35 thousand",
+    "noteExample": "Example: buy milk, then call Mom",
+    "tooLong": "The note is too long to add this text.",
     "done": "Done",
     "cancel": "Cancel",
     "button": "Voice input",

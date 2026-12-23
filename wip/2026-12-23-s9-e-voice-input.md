@@ -39,6 +39,33 @@ Kinh nghiệm: plugin của thư viện khác (image-picker) có thể xoá quy�
 ## Mục: Mic ở ghi chú
 Vai: mobile-dev
 Phụ thuộc: Mic ở khoản chi
-- [ ] Nút mic ở thanh editor note, chèn chữ tại con trỏ, ngôn ngữ theo Cài đặt
-- [ ] Dùng chung hook nghe với khoản chi; typecheck + lint + test xanh
+- [x] Nút mic ở thanh editor note, chèn chữ tại con trỏ, ngôn ngữ theo Cài đặt
+- [x] Dùng chung hook nghe với khoản chi; typecheck + lint + test xanh
+### Kết quả
+Đã làm (2026-12-23):
+- `app/src/app/note/[id].tsx`: nút mic trong thanh công cụ (giữa checklist và ảnh), dùng lại `useVoice`; chữ nghe được chèn vào thân note tại con trỏ (`insertAt`, thay đoạn đang chọn). Ngôn ngữ nhận theo Cài đặt (do `useVoice`). Mic ẩn khi máy không hỗ trợ.
+- i18n `voice.noteExample`, `voice.tooLong` (vi + en).
+- `typecheck`, `lint` (0 lỗi), `npm test` (339 test) xanh.
+Quyết định tự chọn:
+- Quá `NOTE_BODY_MAX` → không chèn, hiện toast "Ghi chú quá dài…".
+- Chưa có con trỏ (chưa chạm thân note) → chèn cuối thân note.
+- Không thêm test mới: `insertAt` đã có test ở mục khoản chi.
+Chưa làm: chưa thử trên máy thật (cần người nói); owner thử khi cài APK.
+Kinh nghiệm: không có gì mới.
+
 ### MR
+Title: feat(app): voice input in expense form and notes (mic button, listening dialog, spoken amount)
+
+## Summary
+- Expense form: mic button next to Amount, "Listening" dialog (auto-stop after 2 s silence / 15 s), fills Amount / Category / Note via `parseSpokenExpense`; filled fields are highlighted, nothing is saved automatically.
+- Note editor: mic button in the toolbar; heard text is inserted at the caret (selection replaced) in the note body.
+- Shared code in `app/src/features/voice/` and `app/src/lib/voice.ts`; recognition language follows the app language (VI / EN) via `expo-speech-recognition`.
+- Errors handled: mic permission denied, nothing heard, offline, device unsupported (mic hidden).
+
+## Impact
+- New dependency `expo-speech-recognition@58.2.0` + config plugin; Android manifest gains `RECORD_AUDIO`; removed `microphonePermission: false` from `expo-image-picker` (it stripped that permission).
+- No database change.
+
+## Note
+- Tested: `npm run typecheck`, `npm run lint` (0 errors), `npm test` (339 pass, 9 new in `voice.test.ts`).
+- Not tested on a device: needs a person speaking; owner to try ~20 spoken phrases on the APK.

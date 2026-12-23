@@ -693,6 +693,8 @@
     "close": "Đóng",
     "listening": "Đang nghe…",
     "example": "Ví dụ: cà phê 35 nghìn",
+    "noteExample": "Ví dụ: mua sữa, rồi gọi cho mẹ",
+    "tooLong": "Ghi chú quá dài, không thêm được đoạn này.",
     "done": "Xong",
     "cancel": "Huỷ",
     "button": "Nhập bằng giọng nói",
