@@ -23,7 +23,7 @@ Vai: release-manager
 - Đã dọn: `app/.env`, `app/dist`, `app/android` không commit (đã ignore); không còn tiến trình nền.
 - Kinh nghiệm: worktree mới cần `npm ci` trước `npm run release`.
 
-## MR
+### MR
 Title: docs(wip): s9-g rebuild test APK
 
 ## Summary
