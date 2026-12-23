@@ -1,7 +1,8 @@
 import * as Crypto from 'expo-crypto';
 
 import { filePath, thumbPath, SIGNED_URL_SECONDS, AttachmentLimitError, type AttachmentTarget } from '@/lib/attachments';
-import { assertCanWrite } from '@/lib/connection';
+import { cleanQueuedFiles } from '@/lib/attachments/cleanup';
+import { assertCanWrite, isDeviceOnline } from '@/lib/connection';
 import { supabase } from '@/lib/supabase';
 import type { CompressedPhoto } from './pick';
 
@@ -112,4 +113,26 @@ export async function pathsFor(kind: AttachmentTarget['kind'], ids: string[]): P
     .in(kind === 'expense' ? 'expense_id' : 'note_id', ids);
   if (error) throw error;
   return (data ?? []).map((r: { path: string }) => r.path);
+}
+
+// Opening the app: delete files the DB queued (attachment_deletes) that a closed app never removed.
+export function cleanOrphanFiles(): Promise<number> {
+  return cleanQueuedFiles(
+    {
+      listQueued: async () => {
+        const { data, error } = await supabase.rpc('my_attachment_deletes');
+        if (error) throw error;
+        return (data ?? []) as string[];
+      },
+      removeFromBucket: async (paths) => {
+        const { error } = await supabase.storage.from(BUCKET).remove(paths);
+        if (error) throw error;
+      },
+      clearQueued: async (paths) => {
+        const { error } = await supabase.rpc('clear_attachment_deletes', { paths });
+        if (error) throw error;
+      },
+    },
+    isDeviceOnline(),
+  );
 }

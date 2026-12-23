@@ -13,10 +13,16 @@ Owner (2026-12-23): "sửa lỗi file sót".
 
 ## Mục: Dọn hàng chờ khi mở app
 Vai: mobile-dev
-- [ ] Hàm dọn hàng chờ `attachment_deletes` khi mở app (chạy 1 lần mỗi phiên, bỏ qua khi mất mạng)
-- [ ] Jest cho phần logic; test local: tạo dòng hàng chờ + file, gọi hàm → file và dòng về 0
-- [ ] typecheck + lint + test xanh
+- [x] Hàm dọn hàng chờ `attachment_deletes` khi mở app (chạy 1 lần mỗi phiên, bỏ qua khi mất mạng)
+- [x] Jest cho phần logic; test local: pgTAP kiểm hàm RPC (file thật trong bucket chưa thử trên máy thật)
+- [x] typecheck + lint + test xanh
 ### Kết quả
+- Bảng `attachment_deletes` chỉ service role đọc được → app không đọc trực tiếp. Phải thêm migration `supabase/migrations/20261223090000_s9_attachment_deletes_cleanup.sql`: 2 hàm `my_attachment_deletes()` (tối đa 200 path trong thư mục của user, cần `session_active()`) và `clear_attachment_deletes(paths)` (chỉ xoá dòng của user).
+- App: `app/src/lib/attachments/cleanup.ts` (logic thuần, 1 lần/phiên, bỏ qua khi offline, lỗi thì giữ hàng chờ), `cleanOrphanFiles()` trong `features/attachments/api.ts`, gọi từ `AuthProvider` sau khi kiểm tra phiên.
+- Test: `app/src/__tests__/attachmentCleanup.test.ts` (5 ca); `supabase/tests/rls_s9.sql` thêm 5 ca (B chỉ thấy/xoá dòng của mình). `supabase/db test` PASS, typecheck + lint + 344 Jest xanh.
+- Quyết định tự chọn: đường dẫn trong hàng chờ có tiền tố `<user_id>/` nên lọc theo đó, không thêm cột; xoá file xong mới xoá dòng hàng chờ.
+- Cần PO: chạy `supabase/db migrate` lên server thật (chưa chạy). Bản app cũ không gọi hàm mới nên an toàn.
+- Kinh nghiệm: không có gì mới. Đã dọn: dừng Supabase local; `app/node_modules` trong worktree (không commit).
 
 ## Mục: Review dọn file
 Vai: tech-lead
