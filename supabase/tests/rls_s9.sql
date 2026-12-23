@@ -1,7 +1,7 @@
 -- Sprint 9 test: attachments RLS, per-expense / per-note limits, delete queue, storage policies.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000aaaa', 'a@test.dev', '{"full_name": "User A"}'),
@@ -67,6 +67,20 @@ reset role;
 delete from public.expenses where id = '00000000-0000-0000-0000-700000000001';
 select is((select count(*)::int from public.attachment_deletes), 6, 'cascade queues 3 files + 3 thumbnails');
 select is((select count(*)::int from public.attachments where expense_id is not null), 0, 'cascade removed the expense photos');
+
+-- Cleanup functions: a user sees and clears only the queue rows inside their own folder.
+insert into public.attachment_deletes (path) values
+  ('00000000-0000-0000-0000-00000000bbbb/old.jpg'), ('00000000-0000-0000-0000-00000000bbbb/old_t.jpg');
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub": "00000000-0000-0000-0000-00000000bbbb", "session_id": "00000000-0000-0000-0000-100000000002", "role": "authenticated"}';
+select is((select count(*)::int from public.my_attachment_deletes()), 2, 'B lists only own queued files');
+select lives_ok($$ select public.clear_attachment_deletes(array['00000000-0000-0000-0000-00000000bbbb/old.jpg']) $$, 'B clears own row');
+select lives_ok($$ select public.clear_attachment_deletes(
+  array['00000000-0000-0000-0000-00000000aaaa/1.jpg']) $$, 'B cannot clear A rows (silently ignored)');
+reset role;
+select is((select count(*)::int from public.attachment_deletes where path like '00000000-0000-0000-0000-00000000aaaa/%'), 6, 'A rows are untouched');
+select is((select count(*)::int from public.attachment_deletes where path like '00000000-0000-0000-0000-00000000bbbb/%'), 1, 'only B own row left');
 
 select * from finish();
 rollback;

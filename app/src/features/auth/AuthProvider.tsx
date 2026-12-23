@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { clearPhoto } from '@/features/appearance/photoStore';
 import { clearQueryCache } from '@/features/cache/queryClient';
+import { cleanOrphanFiles } from '@/features/attachments/api';
 import { setLanguage, type Language } from '@/i18n';
 import { cancelAll } from '@/lib/notifications/scheduler';
 import {
@@ -97,6 +98,7 @@ export function AuthProvider({ children, service = supabaseAuthService }: { chil
           return;
         }
         service.touchDevice().catch(() => {});
+        cleanOrphanFiles().catch(() => {});
         const p = await service.getSession();
         // null while offline too — keep the saved profile then.
         if (p || !saved) setProfile(p);
