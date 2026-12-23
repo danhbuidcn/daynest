@@ -40,14 +40,14 @@ Phụ thuộc: Dọn hàng chờ khi mở app
 ### MR
 Title: fix(app): clean queued orphan files on app open
 
-## Summary
+#### Summary
 - Khoản chi/ghi chú/nhóm bị xoá mà app tắt trước khi xoá file → file nằm lại trong bucket. Nay mỗi lần mở app (có mạng, 1 lần mỗi phiên) app đọc hàng chờ `attachment_deletes`, xoá file trong bucket rồi xoá dòng hàng chờ.
 - Migration `20261223090000_s9_attachment_deletes_cleanup.sql`: hàm `my_attachment_deletes()` (tối đa 200 path trong thư mục user) và `clear_attachment_deletes(paths)`.
 - App: `lib/attachments/cleanup.ts`, `cleanOrphanFiles()` trong `features/attachments/api.ts`, gọi từ `AuthProvider` sau khi kiểm tra phiên.
 
-## Impact
+#### Impact
 - Chỉ đụng file của chính user (lọc theo `<user_id>/`). Lỗi thì giữ hàng chờ, thử lại lần mở sau, không báo người dùng. Bản app cũ không gọi hàm mới nên an toàn.
 - Cần chạy `supabase/db migrate` lên server thật (chưa chạy).
 
-## Note
+#### Note
 - Test: `supabase/db test` PASS (thêm 5 ca trong `rls_s9.sql`), Jest 344 ca xanh (thêm `attachmentCleanup.test.ts`), typecheck + lint xanh. Chưa thử file thật trên máy thật.
