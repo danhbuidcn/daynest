@@ -16,9 +16,17 @@ Owner (2026-12-23): "ok" — làm sprint 9.
 
 ## Mục: Module ảnh
 Vai: mobile-dev
-- [ ] `features/attachments/`: chọn camera / thư viện, nén 1280 px q0,7 + ảnh nhỏ 256 px, tải lên, signed URL, xoá
-- [ ] Hộp hỏi quyền camera (giữa màn), `Linking.openSettings()`; Jest cho hàm thuần
+- [x] `features/attachments/`: chọn camera / thư viện, nén 1280 px q0,7 + ảnh nhỏ 256 px, tải lên, signed URL, xoá
+- [x] Hộp hỏi quyền camera (giữa màn), `Linking.openSettings()`; Jest cho hàm thuần
 ### Kết quả
+- Hàm thuần: `app/src/lib/attachments/index.ts` (fitSide, filePath, thumbPath, remainingSlots, classifyAttachmentError). Test: `src/__tests__/attachments.test.ts`.
+- `features/attachments/`: `pick.ts` (thư viện, camera, nén 1280 px q0,7 + ảnh nhỏ 256 px), `api.ts` (uploadPhoto, listAttachments, signedUrls, removeAttachments, removeFiles, pathsFor), `PermissionDialog.tsx` (hộp giữa màn; bị chặn → `Linking.openSettings()`).
+- i18n khoá `attachments.*` (en + vi); `app.config.ts` thêm plugin `expo-image-picker` (quyền camera).
+- Kiểm: typecheck, lint, 330 test xanh. Chưa chạy trên máy thật (UI chưa có; làm ở mục sau).
+- Quyết định tự chọn: tải file trước, dòng DB sau; lỗi DB thì xoá file vừa tải. Id ảnh tạo ở app (retry dùng lại cùng đường dẫn). `PhotoRow`/`PhotoViewer` để mục sau làm (cần UI).
+- Việc còn lại cho mục sau: `pathsFor` + `removeFiles` gọi trước khi xoá khoản chi / nhóm / note.
+- Kinh nghiệm: worktree mới chưa có `node_modules` → chạy `npm ci` trong `app/` trước khi typecheck.
+- Đã dọn: không có tiến trình nền.
 
 ## Mục: Ảnh ở form khoản chi
 Vai: mobile-dev

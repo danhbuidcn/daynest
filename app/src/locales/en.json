@@ -658,6 +658,16 @@
     "remindBody_one": "Period expected to start in {{count}} day",
     "remindBody_other": "Period expected to start in {{count}} days"
   },
+  "attachments": {
+    "cameraTitle": "Allow camera access?",
+    "cameraText": "Daynest needs the camera to take a photo. Photos stay in your account.",
+    "cameraBlockedText": "Camera access is turned off. Open Settings to turn it on.",
+    "allow": "Continue",
+    "openSettings": "Open Settings",
+    "notNow": "Not now",
+    "limit": "At most {{count}} photos",
+    "uploadFailed": "Could not upload the photo. Check your connection and try again."
+  },
   "bugReport": {
     "title": "Report a problem",
     "body": "Description",
