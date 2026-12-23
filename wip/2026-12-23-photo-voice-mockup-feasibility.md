@@ -20,10 +20,13 @@ Owner (2026-12-23): "design mock up thêm tính năng: cho chụp ảnh ở ph�
 
 ## Mục: Phạm vi và luồng người dùng
 Vai: ba
-- [ ] Đọc `docs/specs/index.md`, `sprint-8/index.md`, màn Chi tiêu + Ghi chú hiện có (`app/src/features/`) để biết form đang có gì
-- [ ] Viết `docs/specs/sprint-9/index.md`: mục tiêu, luồng (chụp/chọn ảnh, xem, xoá; mic → điền form → xem lại → Lưu), trường hợp lỗi (từ chối quyền camera/mic, mất mạng, nhận sai)
-- [ ] Liệt kê câu hỏi cho owner (A/B/C + đề xuất + mặc định)
+- [x] Đọc `docs/specs/index.md`, `sprint-8/index.md`, màn Chi tiêu + Ghi chú hiện có (`app/src/features/`) để biết form đang có gì — form Chi tiêu: Chi/Thu · Số tiền · Nhóm · Ngày · Lặp lại · Ghi chú; đã có mẫu nén + tải ảnh ở `bugReport/api.ts`; build bằng prebuild nên thêm module native được
+- [x] Viết `docs/specs/sprint-9/index.md`: mục tiêu, luồng (chụp/chọn ảnh, xem, xoá; mic → điền form → xem lại → Lưu), trường hợp lỗi (từ chối quyền camera/mic, mất mạng, nhận sai) — 10 việc (P1–P5, V1–V4), 14 tình huống lỗi có câu chữ VI + EN, 12 tiêu chí Given/When/Then
+- [x] Liệt kê câu hỏi cho owner (A/B/C + đề xuất + mặc định) — Q1–Q4 ở [sprint-9 §7](../docs/specs/sprint-9/index.md#7-câu-hỏi-cho-owner)
 ### Kết quả
+- Spec: [docs/specs/sprint-9/index.md](../docs/specs/sprint-9/index.md).
+- Giả định (đổi được): ảnh chỉ tải lên khi bấm Lưu; mic chỉ ở form khoản chi (không ở khoản lặp lại); ngôn ngữ nhận giọng = ngôn ngữ app; không tự lưu sau khi nghe; note vào thùng rác vẫn giữ ảnh.
+- Cần PO: Q1 số ảnh tối đa (mặc định 3 / khoản chi, 5 / note) · Q2 đọc hoá đơn từ ảnh (mặc định không làm ở S9) · Q3 tốn tiền nhận giọng (mặc định không, dùng nhận giọng của máy) · Q4 khi gần 1 GB Storage (mặc định giới hạn mỗi user, đạt 800 MB thì chọn lên Pro hoặc ảnh chỉ cho Pro).
 
 ## Mục: Điều tra khả thi
 Vai: architect
