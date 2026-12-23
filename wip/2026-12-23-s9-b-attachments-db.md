@@ -30,6 +30,30 @@ Vai: dev
 ## Mục: Review quyền truy cập dữ liệu
 Vai: tech-lead
 Phụ thuộc: Migration ảnh
-- [ ] Rà RLS, policy Storage, trigger, `delete-account`: không lộ ảnh người khác, không sót file khi xoá tài khoản
-- [ ] Sửa hoặc ghi lỗi cần sửa
+- [x] Rà RLS, policy Storage, trigger, `delete-account`: không lộ ảnh người khác, không sót file khi xoá tài khoản
+- [x] Sửa hoặc ghi lỗi cần sửa
+### Kết quả
+Rà migration `20261223043428_s9_attachments.sql`, `rls_s9.sql`, `delete-account/index.ts`. Không có lỗi chặn; không sửa code.
+- Không lộ ảnh người khác: bảng `attachments` có RLS đọc/thêm/xoá theo `user_id`; thêm chỉ vào khoản chi/note của mình; check `path like user_id/%`; Storage policy giới hạn theo thư mục đầu = `auth.uid()`; bucket riêng tư, chỉ nhận `image/jpeg`, tối đa 2 MB. `attachment_deletes` đã thu hết quyền của anon/authenticated. Hàm `security definer` có `search_path = ''` và đã thu quyền chạy.
+- Xoá tài khoản: `delete-account` duyệt đệ quy cả 2 bucket (`bug-reports`, `attachments`), gom đường dẫn rồi mới xoá nên phân trang không bị lệch; xoá lại an toàn.
+- Rủi ro thấp, ghi lại (không sửa, ngoài phạm vi):
+  1. Hai lần thêm ảnh cùng lúc có thể vượt giới hạn 3/5 (trigger đếm không khoá). App tự chặn trước; hậu quả chỉ là dư 1 ảnh.
+  2. Chưa có job dọn `attachment_deletes`: ảnh của khoản chi/note đã xoá vẫn nằm trong bucket tới khi có job (đã ghi ở mục Migration). Cần làm trong bước sau của sprint 9 (đề xuất: Edge Function chạy định kỳ).
+  3. Hàng `attachment_deletes` của user đã xoá tài khoản còn lại (chỉ là đường dẫn, không có dữ liệu); file thì đã bị `delete-account` xoá.
+  4. Có thể tải file lên Storage mà không có hàng `attachments` (file mồ côi); bị giới hạn 2 MB/file và chỉ trong thư mục của mình.
+- Quyết định tự chọn: không thêm khoá/advisory lock vì hậu quả nhỏ, giữ migration đơn giản.
+- Kinh nghiệm: không có gì mới. Đã dọn: không chạy tiến trình nào.
 ### MR
+Title: feat(supabase): add attachments tables, private bucket and limits for sprint 9
+
+Summary
+- Migration `20261223043428_s9_attachments.sql`: bảng `attachments` (RLS theo user), `attachment_deletes` (hàng đợi xoá file), bucket riêng tư `attachments` + policy theo thư mục `<user_id>`, trigger giới hạn 3 ảnh/khoản chi, 5 ảnh/note, 100 ảnh/user (đọc từ `app_config`).
+- `delete-account` dọn thêm bucket `attachments`.
+- Review quyền truy cập (tech-lead): không có lỗi chặn.
+
+Impact
+- Chỉ thêm bảng/cột; bản app cũ không bị ảnh hưởng, không tăng min_version_code. Chưa migrate lên server thật, chưa deploy function.
+
+Note
+- Test: `supabase/db test` trên Supabase local, 162 test PASS (12 test mới trong `rls_s9.sql`).
+- Còn thiếu: job dọn `attachment_deletes`; đua giới hạn khi thêm đồng thời (xem Kết quả của mục Review).
