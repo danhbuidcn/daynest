@@ -43,11 +43,18 @@ Vai: ba
 ## Mục: Điều tra khả thi
 Vai: architect
 Phụ thuộc: Phạm vi và luồng người dùng
-- [ ] Ảnh: lưu Supabase Storage (bucket riêng tư + RLS theo user), nén ảnh (kích thước/chất lượng), ước dung lượng với 10.000 user so với 1 GB gói Free; bảng DB cần thêm (chỉ thiết kế, chưa migration)
-- [ ] Giọng nói: so sánh ≥ 3 cách (nhận giọng trên máy, ví dụ `expo-speech-recognition`; dịch vụ đám mây; Claude/LLM tách số tiền) theo: tiếng Việt tốt không, giá, cần mạng, Expo dev build, quyền riêng tư
-- [ ] Cách tách "35 nghìn", "35k", "1 triệu 2" thành số; đề xuất hướng + rủi ro
-- [ ] Ghi `docs/specs/sprint-9/feasibility.md`: bảng so sánh, kết luận khả thi / không, ước công (S/M/L) từng phần
+- [x] Ảnh: lưu Supabase Storage (bucket riêng tư + RLS theo user), nén ảnh (kích thước/chất lượng), ước dung lượng với 10.000 user so với 1 GB gói Free; bảng DB cần thêm (chỉ thiết kế, chưa migration) — 1280 px/q0,7 đo 30–233 KB/ảnh; 1 GB ≈ 6.500 ảnh cả app → cần giới hạn mỗi user; bảng `attachments` + bucket `attachments`
+- [x] Giọng nói: so sánh ≥ 3 cách (nhận giọng trên máy, ví dụ `expo-speech-recognition`; dịch vụ đám mây; Claude/LLM tách số tiền) theo: tiếng Việt tốt không, giá, cần mạng, Expo dev build, quyền riêng tư — chọn nhận giọng của máy (`expo-speech-recognition`), 0 đ, không cần server
+- [x] Cách tách "35 nghìn", "35k", "1 triệu 2" thành số; đề xuất hướng + rủi ro — hàm luật thuần TS, spike 21/21 câu đúng
+- [x] Ghi `docs/specs/sprint-9/feasibility.md`: bảng so sánh, kết luận khả thi / không, ước công (S/M/L) từng phần — khả thi; ảnh M, giọng S, tách số S, tổng ~8 ngày
 ### Kết quả
+- [feasibility.md](../docs/specs/sprint-9/feasibility.md): **khả thi, 0 đ/tháng, không cần server mới**. Rủi ro chính: Storage 1 GB gói Free (≈ 6.500 ảnh cả app).
+- Đo thử: nén 4 ảnh 3840×2160 → 1280 px/q0,7 = 30–233 KB; bộ tách số tiền mẫu (JS) 21/21 câu VI + EN đúng.
+- **Quyết định tự chọn** (Architect): bảng `attachments` riêng (không cột mảng) · bucket riêng tư `attachments` + signed URL · nén 1280 px/q0,7 + ảnh nhỏ 256 px · giới hạn đọc từ `app_config` · nhận giọng của máy · tách số bằng hàm luật `lib/spokenAmount.ts`.
+- Phát hiện lệch: spec §4.1 nói note "tự dọn sau 30 ngày" — code chưa có tự dọn, chỉ xoá vĩnh viễn bằng tay. Xoá nhóm chi tiêu cascade xoá khoản chi → file ảnh sót, cần lưới an toàn (feasibility §1.5). `delete-account` phải thêm bucket mới.
+- Chưa làm: spike nhận giọng trên máy thật (việc này không build) → bước đầu của plan code.
+- Lời khách (Architect): so ngày nguồn + trước/sau theo schema hiện tại → feasibility §1.1 ghi "trước" theo migration hiện có (chưa có bảng/bucket ảnh), §1.5 ghi "sau".
+- Nguồn web: feasibility §5 (supabase.com/pricing, cloud.google.com/speech-to-text/pricing, developers.openai.com — xem 2026-12-23).
 
 ## Mục: Mockup và plan làm
 Vai: designer
