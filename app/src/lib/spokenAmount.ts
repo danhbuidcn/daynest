@@ -187,7 +187,7 @@ function findCluster(items: Item[]): Acc | null {
   return withUnit.length ? withUnit[withUnit.length - 1] : (ok[0] ?? null);
 }
 
-const fold = (s: string) =>
+export const fold = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').toLowerCase().trim();
 
 export function guessCategory(note: string, categories: { id: string; name: string }[]): string | null {
