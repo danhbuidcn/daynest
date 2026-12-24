@@ -25,7 +25,7 @@ App cá nhân 3 phần: **Lịch** + **Ghi chú** + **Chi tiêu**. Mobile (Andro
 | Google Calendar | Bật đồng bộ → 2 chiều với lịch chính · tắt → độc lập · chỉ đồng bộ event năm hiện tại + event lặp còn diễn ra trong năm ([S2 F4](sprint-2/F4-google-calendar.md)) |
 | Lịch âm | Tự viết theo thuật toán Hồ Ngọc Đức, múi giờ +7 |
 | Store | Lên Google Play ở [S7](sprint-7/index.md) (Android trước, App Store sau) ([§6](#6-trước-khi-lên-google-play)) · chu kỳ kinh nguyệt cần chính sách quyền riêng tư + khai báo dữ liệu sức khoẻ |
-| Sau GĐ1 | Go API (đọc bill bằng Claude API), web push |
+| Sau GĐ1 | Web push. Đọc bill: làm ở [S10](sprint-10/index.md) bằng đọc chữ trên máy (owner chốt 2026-12-24), không dùng Claude API / Go API |
 
 ## 3. Kiến trúc
 

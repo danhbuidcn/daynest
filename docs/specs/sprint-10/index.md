@@ -2,7 +2,7 @@
 
 Thuộc: [Spec tổng](../index.md) · Việc: [wip](../../../wip/2026-12-24-s10-receipt-scan-design.md) · Khả thi: [feasibility.md](feasibility.md) · Mockup: [mockups.html](design/mockups.html) · Plan code: [wip](../../../wip/2026-12-24-s10-code-plan.md)
 
-Trạng thái: **chờ owner chọn cách đọc bill** ([§7 Q1](#7-câu-hỏi-cho-owner)). Chưa bắt đầu code.
+Trạng thái: **owner chốt cách A** (đọc chữ trên máy, 2026-12-24, [§7 Q1](#7-câu-hỏi-cho-owner)). Spec + mockup xong, chưa bắt đầu code.
 
 ## 1. Mục tiêu
 
@@ -26,10 +26,10 @@ Viết lại bằng lời của đội: user chụp bill → app điền sẵn 3
 
 | # | Việc | Chi tiết |
 | --- | --- | --- |
-| R1 | Nút "Đọc bill" | Nút icon bill (máy ảnh + dòng chữ) cạnh nút mic ở ô Số tiền, chỉ ở form **Chi** (không ở Thu, không ở khoản lặp lại). Bấm → hộp chọn giữa màn: [Chụp bill] [Chọn ảnh có sẵn] [Huỷ] |
+| R1 | Nút "Đọc bill" | Nút icon bill (máy ảnh + dòng chữ) cạnh nút mic ở ô Số tiền, chỉ ở form **Chi** (không ở Thu, không ở khoản lặp lại). Bấm → hộp chọn giữa màn: dòng hướng dẫn "Chụp thẳng, đủ sáng, bill chiếm cả khung." / "Hold the phone straight, use good light, fill the frame with the receipt." · [Chụp bill] [Chọn ảnh có sẵn] [Huỷ] |
 | R2 | Đang đọc | Hộp giữa màn: ảnh bill nhỏ + vòng xoay + "Đang đọc bill…" + [Huỷ]. Huỷ → form giữ nguyên, ảnh vẫn được thêm vào hàng ảnh |
 | R3 | Điền sẵn | Điền **Số tiền** (tổng phải trả), **Nhóm** (nếu đoán được), **Ghi chú** (tên cửa hàng, ≤ 200 ký tự), **Ngày** (ngày in trên bill, nếu trong 30 ngày gần nhất và không ở tương lai). Ô được điền có viền nhấn + dòng "Đã điền từ bill. Vui lòng kiểm tra trước khi lưu." · **không tự lưu** |
-| R4 | Nhiều số tiền | Không chắc số nào là tổng (≥ 2 số ứng viên khác nhau) → hộp giữa màn "Số nào là tổng tiền?" liệt kê tối đa 3 số, số lớn nhất ở trên, kèm chữ cạnh số trên bill ("Tổng cộng", "Tiền mặt"…) · [Nhập tay] |
+| R4 | Nhiều số tiền | Không chắc số nào là tổng (≥ 2 số ứng viên khác nhau, **hoặc không có nhãn tổng** như "Tổng cộng"/"Total" — kể cả khi chỉ có 1 số) → hộp giữa màn "Số nào là tổng tiền?" liệt kê tối đa 3 số, số lớn nhất ở trên, kèm chữ cạnh số trên bill ("Tổng cộng", "Tiền mặt"…) · [Nhập tay] |
 | R5 | Không đọc được | Ô Số tiền giữ nguyên, báo ngắn dưới ô (chữ đỏ) theo [§5](#5-trường-hợp-lỗi-và-trạng-thái); ảnh vẫn gắn vào khoản chi |
 | R6 | Ảnh bill gắn vào khoản chi | Ảnh vừa đọc được thêm vào hàng ảnh S9 (nén như S9), lên Storage khi bấm Lưu. Hàng ảnh đã đủ 3 → nút "Đọc bill" mờ + toast "Tối đa 3 ảnh" |
 | R7 | Gợi ý nhóm | Thứ tự: (1) **lịch sử**: khoản chi cũ của user có ghi chú trùng tên cửa hàng → nhóm user chọn nhiều nhất; (2) **tên nhóm**: tên cửa hàng / chữ trên bill chứa tên nhóm của user (`guessCategory`); (3) **từ khoá loại cửa hàng**: "Co.opmart", "Bách hoá Xanh" → nhóm user có `key`/tên khớp "Đi chợ" · "Highlands", "cà phê" → "Cà phê"/"Trà sữa"… Chỉ chọn trong nhóm user đã có; **không tự tạo nhóm**. Không đoán được → để ô Nhóm như cũ |
@@ -54,7 +54,7 @@ Form Chi → bấm "Đọc bill"
   → user sửa nếu cần → bấm Lưu → lưu khoản chi + tải ảnh (S9)
 ```
 
-Cách đọc bill (trên máy hay gửi ảnh lên máy chủ) chờ owner chọn ([Q1](#7-câu-hỏi-cho-owner)). Luồng trên giống nhau cho cả 2 cách; khác ở lỗi mạng và chữ báo quyền riêng tư (§5).
+Cách đọc bill: **đọc chữ trên máy** (owner chốt 2026-12-24, [Q1](#7-câu-hỏi-cho-owner)). Ảnh không rời máy để đọc, đọc được khi mất mạng. Đọc trên **ảnh gốc** rồi mới nén để gắn như S9 ([feasibility §3.4](feasibility.md#34-điều-rút-ra-cho-thiết-kế)).
 
 Cách app tìm **tổng tiền** trên bill VN (luật cho cách đọc trên máy, chi tiết + số đo: [feasibility §3](feasibility.md#3-spike)):
 
@@ -86,10 +86,7 @@ Ví dụ điền sẵn (dữ liệu từ bộ ảnh spike):
 | User chưa có nhóm chi nào | Như trên | Bấm ô Nhóm → luồng tạo nhóm hiện có (S7) |
 | Đọc quá 10 giây | Như "Chưa đọc được bill…" | Huỷ việc đọc |
 | Bấm Huỷ khi đang đọc | — | Form giữ nguyên, ảnh vẫn ở hàng ảnh |
-| Mất mạng — **cách đọc trên máy** | Không báo gì khác | Đọc được bình thường; Lưu khoá theo online-only (banner chung S6) |
-| Mất mạng — **cách gửi ảnh lên máy chủ** | Toast: "Cần kết nối mạng để đọc bill." / "Reading a receipt needs an internet connection." | Không đọc; ảnh vẫn được thêm |
-| Hết lượt đọc trong ngày (chỉ cách gửi máy chủ) | Toast: "Hôm nay bạn đã đọc đủ 20 bill. Vui lòng nhập tay." / "You've read 20 receipts today. Please enter it manually." | Số 20 là giả định, chờ owner ([Q2](#7-câu-hỏi-cho-owner)) |
-| Lần đầu dùng (chỉ cách gửi máy chủ) | Hộp: "Gửi ảnh bill để đọc?" · "Ảnh được gửi tới dịch vụ đọc chữ, không dùng vào việc khác." · [Gửi ảnh] [Nhập tay] / "Send the receipt photo to read it?" · "The photo is sent to a text-reading service and isn't used for anything else." · [Send photo] [Enter manually] | Chọn 1 lần, nhớ trong Cài đặt |
+| Mất mạng | Không báo gì khác | Đọc được bình thường; Lưu khoá theo online-only (banner chung S6) |
 | Hàng ảnh đã đủ 3 | Toast "Tối đa 3 ảnh" (khoá i18n S9) | Nút "Đọc bill" mờ |
 | Từ chối quyền máy ảnh | Hộp "Cần quyền máy ảnh" của S9 | Vẫn dùng được "Chọn ảnh có sẵn" |
 | Số đọc > `MAX_AMOUNT` hoặc < 1.000 | Như "Chưa thấy tổng tiền…" | Không điền |
@@ -114,10 +111,9 @@ Câu chữ theo [design-system § Câu chữ](../design-system.md#câu-chữ): k
 | AC-R9 | Given hàng ảnh 3/3 · When bấm "Đọc bill" · Then nút mờ, toast "Tối đa 3 ảnh" |
 | AC-R10 | Given đọc xong `receipt-01` · When bấm Lưu · Then mở lại khoản chi thấy 487.500 ₫ + 1 ảnh (như AC-P1 của S9) |
 | AC-R11 | Hàm tìm tổng tiền + đoán nhóm (logic thuần, `app/src/lib/receipt/`) qua Jest với ≥ 20 bản chữ bill mẫu VI + EN; đúng tổng ≥ 85 % trên bộ chữ in, 100 % không lấy nhầm "Tiền mặt"/"Tiền thối" |
-| AC-R12 | Chỉ cách gửi máy chủ: Given chưa đăng nhập hoặc token sai · When gọi hàm đọc bill · Then 401; Given đã đọc 20 lần hôm nay · Then 429 + toast hết lượt |
 | AC-ALL | i18n `en.json` + `vi.json` cùng khoá; `npm run typecheck && npm run lint && npm test` qua; thử trên máy Android thật với ≥ 5 bill thật |
 
-Truy vết: R1→AC-R1 · R3→AC-R1, AC-R5 · R4→AC-R6 · R5→AC-R7 · R6→AC-R9, AC-R10 · R7→AC-R2…AC-R4 · R8→AC-R8 · luật tách→AC-R11 · chống lạm dụng→AC-R12.
+Truy vết: R1→AC-R1 · R3→AC-R1, AC-R5 · R4→AC-R6 · R5→AC-R7 · R6→AC-R9, AC-R10 · R7→AC-R2…AC-R4 · R8→AC-R8 · luật tách→AC-R11.
 
 **Giả định của đội** (tầng 1–2, hoàn tác dễ, owner xem lúc demo):
 
@@ -129,6 +125,6 @@ Truy vết: R1→AC-R1 · R3→AC-R1, AC-R5 · R4→AC-R6 · R5→AC-R7 · R6→
 
 | # | Câu hỏi | A | B | C | Đề xuất (mặc định nếu chưa trả lời) |
 | --- | --- | --- | --- | --- | --- |
-| Q1 | Đọc bill bằng cách nào? | **Đọc trên máy** (ML Kit) + luật tìm tổng: 0 đ, ảnh không rời máy, chạy khi mất mạng; bill in đọc khá, bill viết tay/nhăn hay sai | **Gửi ảnh lên dịch vụ AI đọc** (Claude Haiku qua Edge Function): đọc tốt cả bill khó, ~0,3 USD/1.000 bill, ảnh gửi bên thứ ba → sửa chính sách quyền riêng tư + hộp hỏi lần đầu | **A trước, khó thì B**: đọc trên máy; không thấy tổng → nút "Đọc kỹ hơn" gửi ảnh (user bấm mới gửi) | **A ở S10**, làm sẵn chỗ cắm cho C. Lý do: 0 đ, không đổi chính sách, số đo spike đủ cho bill in ([feasibility §5](feasibility.md#5-kết-luận)). Owner chọn B/C → thêm 3 bước code (S10-H…J) |
-| Q2 | (Chỉ khi chọn B/C) Giới hạn lượt đọc mỗi user? | 20 lượt / ngày cho mọi user | 5 / ngày, không giới hạn cho Pro (app chưa có gói Pro) | Không giới hạn | **A**: 20 × 10.000 user × 30 ngày tối đa ~ 180 USD/tháng trường hợp xấu nhất; trung bình ~ 18 USD ([feasibility §4](feasibility.md#4-giá-với-10000-user)) |
+| Q1 | Đọc bill bằng cách nào? | **Đọc trên máy** (ML Kit) + luật tìm tổng: 0 đ, ảnh không rời máy, chạy khi mất mạng; bill in đọc khá, bill viết tay/nhăn hay sai | Gửi ảnh lên dịch vụ AI đọc (Claude Haiku qua Edge Function): đọc tốt bill khó, tốn tiền, ảnh gửi bên thứ ba | A trước, khó thì B | **Owner chốt A (2026-12-24)**: "xử lý đơn giản nhất". Không làm B/C ở S10 ([feasibility](feasibility.md)) |
+| Q2 | Giới hạn lượt đọc mỗi user? | — | — | — | **Không áp dụng**: cách A đọc trên máy, không tốn tiền, không cần giới hạn |
 | Q3 | Có điền Ngày từ bill không? | **Có**, nếu trong 30 ngày gần nhất | Không, luôn giữ ngày hôm nay | — | **A**: bill nhập muộn vài hôm vẫn đúng ngày; hoàn tác dễ |
