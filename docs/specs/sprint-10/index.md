@@ -2,7 +2,7 @@
 
 Thuộc: [Spec tổng](../index.md) · Việc: [wip](../../../wip/2026-12-24-s10-receipt-scan-design.md) · Khả thi: [feasibility.md](feasibility.md) · Mockup: [mockups.html](design/mockups.html) · Plan code: [wip](../../../wip/2026-12-24-s10-code-plan.md)
 
-Trạng thái: **owner chốt cách A** (đọc chữ trên máy, 2026-12-24, [§7 Q1](#7-câu-hỏi-cho-owner)). Spec + mockup xong, chưa bắt đầu code.
+Trạng thái: **owner chốt cách A** (đọc chữ trên máy, 2026-12-24, [§7 Q1](#7-câu-hỏi-cho-owner)). Code xong, đã release v10.0.0 (2026-12-24).
 
 ## 1. Mục tiêu
 
@@ -120,6 +120,14 @@ Truy vết: R1→AC-R1 · R3→AC-R1, AC-R5 · R4→AC-R6 · R5→AC-R7 · R6→
 - Điền thêm **Ngày** từ bill (owner chỉ nói số tiền + nhóm): chỉ khi trong 30 ngày gần nhất. Bỏ được bằng 1 cờ.
 - Nút "Đọc bill" riêng cạnh mic, không gộp vào dòng "Ảnh" của S9: dòng Ảnh vẫn chỉ gắn ảnh, không đọc (user chụp món đồ không muốn bị điền số).
 - Ảnh bill luôn gắn vào khoản chi (đúng giả định trong plan); user bỏ bằng nút × của S9.
+
+**Definition of Done (2026-12-24):**
+
+- [x] Đọc bill (AC-R1…R11): code + Jest đạt.
+- [x] Ô số tiền hiện dấu ".000" (PR #16).
+- [x] i18n + `npm run typecheck && npm run lint && npm test` qua (395 test).
+- [x] Không có migration S10.
+- [ ] Thử trên máy thật: chưa, owner thử sau release (release theo yêu cầu owner 2026-12-24).
 
 ## 7. Câu hỏi cho owner
 
