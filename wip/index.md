@@ -4,6 +4,7 @@ Mỗi việc 1 file `<ngày>-<tên-tiếng-anh>.md`. Việc mới: tạo file m�
 
 | Ngày | Việc | Trạng thái | File |
 | --- | --- | --- | --- |
+| 2026-12-24 | S10: APK chỉ cho chip ARM (giảm dung lượng) + build bản cho owner thử | ✅ xong | [2026-12-24-s10-apk-arm-only.md](2026-12-24-s10-apk-arm-only.md) |
 | 2026-12-24 | S10: Nối luồng đọc bill + kiểm (bước S10-F) | ✅ xong | [2026-12-24-s10-f-receipt-wire.md](2026-12-24-s10-f-receipt-wire.md) |
 | 2026-12-24 | S10: Giao diện đọc bill (bước S10-E) | ✅ xong | [2026-12-24-s10-e-receipt-ui.md](2026-12-24-s10-e-receipt-ui.md) |
 | 2026-12-24 | S10: Đoán nhóm từ bill (bước S10-D) | ✅ xong | [2026-12-24-s10-d-receipt-category.md](2026-12-24-s10-d-receipt-category.md) |
