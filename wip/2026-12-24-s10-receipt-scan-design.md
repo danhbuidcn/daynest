@@ -3,7 +3,7 @@
 ## Handoff
 2026-12-24 — phiên 2 dừng vì context dài.
 - Xong: Mục BA (4/4), Mục Architect (4/4) → [feasibility.md](../docs/specs/sprint-10/feasibility.md), mã spike `docs/specs/sprint-10/spike/`.
-- Tiếp (bước 1 của phiên 3): sửa spec `docs/specs/sprint-10/index.md` + `docs/specs/index.md` §2 theo dòng "Còn cho Designer/phiên sau" ở `### Kết quả` Mục Architect. Rồi Mục Designer (mockup theo `docs/specs/sprint-9/design/mockups.html`, plan code `wip/2026-12-24-s10-code-plan.md` theo feasibility §5), cuối cùng `## MR` + đổi dòng index sang `✅ xong`. Xoá `/tmp/s10spike`.
+- Tiếp (bước 1 của phiên 3): sửa spec `docs/specs/sprint-10/index.md` + `docs/specs/index.md` §2 theo dòng "Còn cho Designer/phiên sau" ở `### Kết quả` Mục Architect. Rồi Mục Designer (mockup theo `docs/specs/sprint-9/design/mockups.html`, plan code `wip/2026-12-24-s10-code-plan.md` theo feasibility §5), cuối cùng `## MR` + đổi dòng index sang `✅ xong`.
 - Ghi chú cũ phiên 1 (đã dùng, giữ để tham khảo cách B/C):
   - ML Kit Text Recognition v2 hỗ trợ tiếng Việt (Latin, mức "supported") — https://developers.google.com/ml-kit/vision/text-recognition/v2/languages (2026-12-24). Thư viện Expo: `expo-mlkit-ocr` (Expo Module, cần dev build — app đã dùng `expo prebuild`), `expo-text-extractor`, `@react-native-ml-kit/text-recognition`.
   - Claude Haiku 5.5: 0,10 / 0,50 USD mỗi 1 triệu token vào/ra; Sonnet 5.5: 2 / 10; Haiku 4.5: 1 / 5 — https://platform.claude.com/docs/en/about-claude/pricing (2026-12-24). Token ảnh = ⌈w/28⌉×⌈h/28⌉ → 1280×960 ≈ 1.610 token — https://platform.claude.com/docs/en/build-with-claude/vision. Ước 1 bill ≈ 2.100 token vào + 150 ra → Haiku 5.5 ≈ 0,29 USD/1.000 bill; Sonnet 5.5 ≈ 5,7 USD/1.000.
@@ -65,7 +65,7 @@ Phụ thuộc: Phạm vi và luồng người dùng
 - Quyết định tự chọn (Architect): `expo-mlkit-ocr` (cần vị trí chữ, chạy khi mất mạng; APK +~16 MB); đọc ảnh gốc trước khi nén; **không có nhãn tổng → luôn hỏi**, không tự điền (spike: điền sai 3/12 → 1/12); thêm dòng hướng dẫn chụp ở hộp chọn nguồn; cờ `RECEIPT_SCAN_ENABLED` để tắt.
 - Sổ lời khách (Architect): "đối chiếu code hiện tại" → feasibility §1 mô tả theo schema thật (`expense_categories.key` chỉ nhận `food|transport|bills`, nhóm gợi ý S7 không lưu key).
 - Nguồn web: ML Kit languages + Android (2026-12-24), npm API lượt tải (2026-12-24) — ghi ở feasibility §8.
-- Đã dọn: `/tmp/s10spike` (xoá ở phiên sau nếu còn).
+- Đã dọn: xoá `/tmp/s10spike` (ảnh, tesseract.js, cache).
 - Còn cho Designer/phiên sau: cập nhật spec `index.md` theo owner chốt A (dòng Trạng thái, §4 câu "chờ owner chọn", §5 bỏ 3 dòng chỉ cho cách gửi máy chủ, AC-R12 bỏ, §7 Q1 ghi "Owner chốt A 2026-12-24", Q2 "không áp dụng"; R4 thêm "không nhãn tổng → luôn hỏi"; thêm dòng hướng dẫn chụp VI+EN) + sửa `docs/specs/index.md` §2 dòng "Sau GĐ1: Go API (đọc bill bằng Claude API)".
 
 ## Mục: Mockup và plan code
