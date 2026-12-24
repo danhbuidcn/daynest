@@ -17,8 +17,29 @@ Owner (2026-12-24): "làm ngay" — code S10 đọc bill theo [plan code](2026-1
 
 ## Mục: Hàm đọc ngày và tên cửa hàng
 Vai: dev
-- [ ] `lib/receipt/meta.ts` `findStore` (dòng đầu ≥ 3 chữ cái, không MST/ĐT/ngày) dùng `toRows` của S10-B
-- [ ] `findDate(rows, today)`: trong 30 ngày, không tương lai
-- [ ] Jest: `dd/mm/yyyy`, `dd-mm-yy`, ngày tương lai, ngày cũ > 30 ngày, tên cửa hàng
-- [ ] Typecheck + lint + test đạt
+- [x] `lib/receipt/meta.ts` `findStore` (dòng đầu ≥ 3 chữ cái, không MST/ĐT/ngày) dùng `toRows` của S10-B
+- [x] `findDate(rows, today)`: trong 30 ngày, không tương lai
+- [x] Jest: `dd/mm/yyyy`, `dd-mm-yy`, ngày tương lai, ngày cũ > 30 ngày, tên cửa hàng
+- [x] Typecheck + lint + test đạt
+### Kết quả
+- Thêm `app/src/lib/receipt/meta.ts`: `findStore(rows)` và `findDate(rows, today)` (trả `YYYY-MM-DD` hoặc `null`).
+- `findStore`: trong 6 dòng đầu, lấy dòng đầu có ≥ 3 chữ cái, bỏ dòng MST/ĐT/địa chỉ/ngày/dãy ≥ 8 số.
+- `findDate`: nhận `dd/mm/yyyy`, `dd-mm-yy`, `dd.mm.yy`; bỏ ngày không có thật (31/02), ngày tương lai, ngày cũ hơn 30 ngày.
+- Test: `app/src/__tests__/receiptMeta.test.ts` (11 ca). Typecheck sạch, lint 0 lỗi (3 cảnh báo cũ ở i18n), 377 test đạt.
+- Quyết định tự chọn: `findStore` nhận `string[]` (kết quả `toRows`) thay vì gọi `toRows` bên trong; để S10-F ghép. Chưa thử trên máy thật (không có adb) — owner thử ở bước G.
+- Kinh nghiệm: không có gì mới. Đã dọn: không có tiến trình/thư mục tạm.
+
 ### MR
+Title: feat(app): find receipt date and store name from OCR rows
+
+Summary
+- Add `findStore` and `findDate` in `app/src/lib/receipt/meta.ts` (pure functions, no UI yet).
+- `findDate` accepts `dd/mm/yyyy` and `dd-mm-yy`, rejects invalid, future and older-than-30-days dates.
+- `findStore` returns the first top row with ≥ 3 letters that is not tax code, phone, address or date.
+
+Impact
+- No screen, DB or i18n change. Not wired in yet (S10-F does it).
+
+Note
+- Tests: `receiptMeta.test.ts` (11 cases); `npm run typecheck && npm run lint && npm test` pass (377 tests).
+- Not tried on a real device (no adb on build machine).
