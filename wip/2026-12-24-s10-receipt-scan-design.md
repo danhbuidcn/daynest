@@ -73,8 +73,11 @@ Phụ thuộc: Phạm vi và luồng người dùng
 ## Mục: Mockup và plan code
 Vai: designer
 Phụ thuộc: Điều tra khả thi
-- [ ] Mockup HTML `docs/specs/sprint-10/design/mockups.html` theo `docs/specs/design-system.md`: nút đọc bill ở form khoản chi, đang đọc, kết quả điền sẵn (đánh dấu ô cần xem lại như S9), đọc không ra; VI + EN; hộp thoại ở giữa màn
-- [ ] Mở mockup bằng trình duyệt, chụp kiểm: 0 phần tử tràn, 0 chữ Việt ở bản EN
+- [x] Mockup HTML `docs/specs/sprint-10/design/mockups.html` theo `docs/specs/design-system.md`: nút đọc bill ở form khoản chi, đang đọc, kết quả điền sẵn (đánh dấu ô cần xem lại như S9), đọc không ra; VI + EN; hộp thoại ở giữa màn
+  - 14 màn A1–A4, B1–B6, C1–C4; CSS + icon S9; nút VI/EN; commit `4df1063`.
+- [x] Mở mockup bằng trình duyệt, chụp kiểm: 0 phần tử tràn, 0 chữ Việt ở bản EN
+  - Playwright 1300×900 (qua `http.server`, vì `file://` bị chặn): 14 máy, 0 phần tử vượt khung máy (VI + EN), 0 dòng chữ Việt ở EN; chụp 3 nhóm A/B/C. Lỗi console duy nhất: thiếu favicon. `.thumb` báo `scrollWidth` lớn vì nút xoá cố ý thò ra (như S9), vẫn trong khung.
+  - Sửa: C2 (0 đ) nút Lưu sáng → mờ khi số tiền 0; chú thích A1 "cạnh mic" → "dòng riêng dưới số tiền + mic".
 - [ ] Viết plan code `wip/2026-12-24-s10-code-plan.md` (mỗi bước ≤ 1 ngày) chỉ cho cách A
 - [ ] Cập nhật dòng ở `wip/index.md` sang ✅ xong
 ### MR

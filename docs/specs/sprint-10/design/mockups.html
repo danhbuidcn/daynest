@@ -785,7 +785,7 @@ const form10 = ({ amount = 0, fill = {}, err = '', catOn = '', noteTxt = '', dat
       ${photos.length ? `<div class="strip">${photos.map((p) => thumb(p)).join('')}</div>` : ''}
     </div>
   </div>
-  <div class="form-footer"><button class="btn btn-primary ${offline || !catOn ? 'dis' : ''}">${t('save')}</button></div>
+  <div class="form-footer"><button class="btn btn-primary ${offline || !catOn || !amount ? 'dis' : ''}">${t('save')}</button></div>
   ${toastMsg}
 </div>`;
 
@@ -805,7 +805,7 @@ const pickTotal = (opts) => `<div class="scrim"><div class="dialog">
 const ok = () => voiceBanner('ok', t('filledBill'));
 const groups10 = () => [
   [L('A. Nút Đọc bill + chọn nguồn (R1, R6)', 'A. Scan button + source (R1, R6)'), [
-    [L('A1 Form Chi có nút Đọc bill', 'A1 Expense form with Scan receipt'), L('dưới số tiền, cạnh mic S9; chỉ ở Chi', 'under the amount, next to the S9 mic; Expense only'), form10({})],
+    [L('A1 Form Chi có nút Đọc bill', 'A1 Expense form with Scan receipt'), L('dòng riêng dưới số tiền + mic S9; chỉ ở Chi', 'own line under the amount + S9 mic; Expense only'), form10({})],
     [L('A2 Hộp chọn nguồn', 'A2 Source dialog'), L('giữa màn, có dòng hướng dẫn chụp', 'centered, with a photo tip'), form10({}) + scanSource()],
     [L('A3 Hàng ảnh đủ 3', 'A3 Photo row full'), L('AC-R9 — nút mờ + toast', 'AC-R9 — button dimmed + toast'), form10({ amount: 520000, catOn: 'groceries', photos: ['receipt', 'cake', 'board'], toastMsg: toast(t('maxP')) })],
     [L('A4 Từ chối quyền máy ảnh', 'A4 Camera access denied'), L('hộp S9; vẫn chọn ảnh có sẵn được', 'S9 dialog; can still choose a photo'), form10({}) + camDenied()],
