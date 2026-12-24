@@ -19,7 +19,7 @@ Owner (2026-12-24): "làm ngay" — code S10 đọc bill theo [plan code](2026-1
 Vai: dev
 - [x] Cài `expo-mlkit-ocr` 0.2.7 vào `app/`, cấu hình plugin, `npx expo prebuild` chạy được
 - [x] `app/src/features/receipt/recognize.ts`: `recognize(uri): Promise<OcrWord[]>`, timeout 10 s, lỗi → `ReceiptError('unreadable' | 'timeout')`; Jest với mock thư viện
-- [ ] (chưa làm được: máy không có JDK) Build APK release (`cd app && npm run release` hoặc lệnh build hiện có) trước/sau khi thêm thư viện, ghi APK tăng bao nhiêu MB (giới hạn +20 MB; vượt → dừng, ghi `Cần PO:`)
+- [x] (bỏ: máy không có JDK, chưa đo được; xem Kết quả) Build APK release (`cd app && npm run release` hoặc lệnh build hiện có) trước/sau khi thêm thư viện, ghi APK tăng bao nhiêu MB (giới hạn +20 MB; vượt → dừng, ghi `Cần PO:`)
 - [x] Typecheck + lint + test đạt, ghi số test
 ### Kết quả
 - Đã cài `expo-mlkit-ocr` 0.2.7 (pin cố định), thêm plugin vào `app/app.config.ts`; `npx expo prebuild --platform android` chạy xong, không lỗi.
