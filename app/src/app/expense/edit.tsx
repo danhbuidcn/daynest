@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { AmountInput } from '@/components/AmountInput';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ChoiceDialog } from '@/components/Dialog';
@@ -32,7 +33,8 @@ import { useOnline } from '@/features/network/useOnline';
 import { isoDate, parseIsoDate, weekdayOf } from '@/lib/calendar/monthGrid';
 import { todayIn } from '@/lib/calendar/timeZone';
 import { success } from '@/lib/haptics';
-import { formatAmountInput, groupThousands, NOTE_MAX, parseAmount, relativeDay } from '@/lib/expenses';
+import { NOTE_MAX, relativeDay } from '@/lib/expenses';
+import { amountFieldOf, amountOf, emptyAmountField, type AmountField } from '@/lib/thousandInput';
 import { anchorOf, nextDueDate, type Frequency } from '@/lib/expenses/recurrence';
 import type { SolarDate } from '@/lib/lunar';
 import { DEFAULT_LIMITS } from '@/lib/attachments';
@@ -45,7 +47,7 @@ class PhotoUploadError extends Error {}
 
 const NO_DATE = { year: 1900, month: 1, day: 1 };
 
-type FormState = { amount: string; categoryId: string | null; spentOn: SolarDate; note: string; kind: ExpenseKind };
+type FormState = { amount: AmountField; categoryId: string | null; spentOn: SolarDate; note: string; kind: ExpenseKind };
 
 // S4 màn 7, 8 — create: `?date=YYYY-MM-DD` (default today) · edit: `?id=…&date=<spent_on>`.
 export default function ExpenseFormScreen() {
@@ -64,12 +66,12 @@ export default function ExpenseFormScreen() {
   const initial = useMemo<FormState | null>(() => {
     if (isEdit) {
       return expense
-        ? { amount: groupThousands(expense.amount), categoryId: expense.categoryId, spentOn: parseIsoDate(expense.spentOn), note: expense.note, kind: expense.kind }
+        ? { amount: amountFieldOf(expense.amount), categoryId: expense.categoryId, spentOn: parseIsoDate(expense.spentOn), note: expense.note, kind: expense.kind }
         : null;
     }
     if (!categories) return null;
     const categoryId = categories.some((c) => c.id === params.category) ? params.category! : null;
-    return { amount: '', categoryId, spentOn: params.date ? range.from : todayIn(settings.timeZone), note: '', kind: params.kind === 'income' ? 'income' : 'expense' };
+    return { amount: emptyAmountField, categoryId, spentOn: params.date ? range.from : todayIn(settings.timeZone), note: '', kind: params.kind === 'income' ? 'income' : 'expense' };
   }, [isEdit, expense, categories, params.date, params.category, params.kind, range, settings.timeZone]);
 
   if (!initial) return null;
@@ -107,7 +109,7 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
 
   const today = todayIn(settings.timeZone);
   const offline = !canWrite;
-  const amount = parseAmount(form.amount);
+  const amount = amountOf(form.amount);
   const canSave = amount !== null && form.categoryId !== null && !busy && !offline;
   const category = categories.find((c) => c.id === form.categoryId);
 
@@ -121,8 +123,9 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
   const onSpoken = (text: string) => {
     const named = categories.map((c) => ({ id: c.id, name: categoryName(t, c) }));
     const spoken = parseSpokenExpense(text, named);
-    const { patch, filled } = applySpoken(form, voiced, spoken);
-    setForm({ ...form, ...patch });
+    const { patch, filled } = applySpoken({ ...form, amount: form.amount.amount }, voiced, spoken);
+    const { amount: spokenAmount, ...rest } = patch;
+    setForm({ ...form, ...rest, ...(spokenAmount === undefined ? {} : { amount: { amount: spokenAmount, exact: false } }) });
     setVoiced(new Set([...voiced, ...filled]));
     setVoiceNote(spoken.amount === null ? 'noAmount' : 'filled');
   };
@@ -240,18 +243,16 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
         <AppText variant="caption" color={colors.textMuted}>
           {t('expenses.form.amount')}
         </AppText>
-        <TextInput
+        <AmountInput
           value={form.amount}
-          onChangeText={(text) => {
+          onChange={(next) => {
             typed('amount');
-            setForm({ ...form, amount: formatAmountInput(text) });
+            setForm({ ...form, amount: next });
           }}
-          keyboardType="number-pad"
           autoFocus={!expense}
-          placeholder="0"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel={t('expenses.form.amount')}
-          style={[styles.amountInput, form.kind === 'income' && styles.amountIncome, voiced.has('amount') && styles.voiced]}
+          label={t('expenses.form.amount')}
+          income={form.kind === 'income'}
+          voiced={voiced.has('amount')}
         />
         {voiceSupported() ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('voice.button')} onPress={voice.open} hitSlop={8} style={styles.mic}>
@@ -373,20 +374,8 @@ const useStyles = makeStyles(({ colors, shadow, type }) => ({
   footer: { gap: 10 },
   center: { textAlign: 'center' },
   amountBox: { alignItems: 'center', paddingTop: space.sm, gap: 6 },
-  amountInput: {
-    ...type.title,
-    color: colors.text,
-    textAlign: 'center',
-    minWidth: 120,
-    paddingHorizontal: space.sm,
-    paddingBottom: 6,
-    borderBottomWidth: 2,
-    borderBottomColor: colors.primary,
-  },
-  voiced: { backgroundColor: colors.primarySoft, borderRadius: radius.icon },
   voicedRow: { backgroundColor: colors.primarySoft, marginHorizontal: -space.sm, paddingHorizontal: space.sm, borderRadius: radius.icon },
   mic: { position: 'absolute', right: space.lg, top: space.sm, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  amountIncome: { color: colors.primaryDark },
   card: { backgroundColor: colors.surface, borderRadius: radius.card, paddingVertical: space.xs, paddingHorizontal: space.lg, ...shadow },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },

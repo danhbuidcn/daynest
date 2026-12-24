@@ -10,8 +10,9 @@ export function TextField({
   hint,
   error,
   locked,
+  suffix,
   ...input
-}: TextInputProps & { label: string; hint?: string; error?: string | null; locked?: boolean }) {
+}: TextInputProps & { label: string; hint?: string; error?: string | null; locked?: boolean; suffix?: string }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const [focused, setFocused] = useState(false);
@@ -36,6 +37,11 @@ export function TextField({
           style={[styles.input, { color: locked ? colors.textMuted : colors.text }]}
           placeholderTextColor={colors.textMuted}
         />
+        {suffix ? (
+          <AppText color={colors.textMuted} style={styles.suffix}>
+            {suffix}
+          </AppText>
+        ) : null}
         {locked ? <Icon name="lock" size={18} color={colors.textMuted} /> : null}
       </View>
       {error || hint ? (
@@ -61,5 +67,6 @@ const useStyles = makeStyles(({ colors, type }) => ({
   },
   locked: { backgroundColor: colors.bg },
   input: { flex: 1, ...type.body, paddingVertical: 0 },
+  suffix: { marginLeft: -space.sm },
   hint: { marginHorizontal: space.xs, marginTop: 6 },
 }));
