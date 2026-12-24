@@ -36,13 +36,13 @@ Vai: dev
 
 Title: feat(app): add receipt scan button and dialogs
 
-## Summary
+**Summary**
 - Add the "Scan receipt" pill (`ReceiptButton`) with the source box, photo tip, 3/3 dimming + toast and S9 camera permission box.
 - Add `ReadingDialog`, `PickTotalDialog` and `ReceiptError` (props only, not wired to the form yet).
 - Add `receipt.*` strings (vi + en) and the `RECEIPT_SCAN_ENABLED` flag in `lib/receipt/index.ts`.
 
-## Impact
+**Impact**
 New files under `app/src/features/receipt/`, `app/src/lib/receipt/index.ts`; two locale files get a new `receipt` block. No form, DB or behavior change.
 
-## Note
+**Note**
 Tested: `npm run typecheck && npm run lint && npm test` (389 tests pass). Screens not yet checked by eye; the flow step wires them into the form.
