@@ -17,8 +17,30 @@ Owner (2026-12-24): "làm ngay" — code S10 đọc bill theo [plan code](2026-1
 
 ## Mục: Hàm đoán nhóm
 Vai: dev
-- [ ] `lib/receipt/storeKeywords.ts` (Co.opmart/WinMart → `groceries`, Highlands/Phúc Long → `coffee`, Petrolimex → `fuel`…) khớp tên `expenses.suggested.<key>` VI + EN
-- [ ] `lib/receipt/category.ts` `guessReceiptCategory(text, categories)`: khớp trọn từ tên nhóm, đúng 1 nhóm; chỉ nhóm Chi còn tồn tại; dùng lại `guessCategory` (`lib/spokenAmount.ts:193`) nếu hợp
-- [ ] `features/receipt/api.ts` `historyCategory` (truy vấn `expenses` 180 ngày theo feasibility §4, `escapeLike`, lỗi → `null`)
-- [ ] Jest AC-R2, AC-R3, AC-R4; typecheck + lint + test đạt
+- [x] `lib/receipt/storeKeywords.ts` (Co.opmart/WinMart → `groceries`, Highlands/Phúc Long → `coffee`, Petrolimex → `fuel`…) khớp tên `expenses.suggested.<key>` VI + EN
+- [x] `lib/receipt/category.ts` `guessReceiptCategory(text, categories)`: khớp trọn từ tên nhóm, đúng 1 nhóm; chỉ nhóm Chi còn tồn tại; dùng lại `guessCategory` (`lib/spokenAmount.ts:193`) nếu hợp
+- [x] `features/receipt/api.ts` `historyCategory` (truy vấn `expenses` 180 ngày theo feasibility §4, `escapeLike`, lỗi → `null`)
+- [x] Jest AC-R2, AC-R3, AC-R4; typecheck + lint + test đạt
+### Kết quả
+- Thêm `lib/receipt/storeKeywords.ts` (15 key; `coffee` không có trong `expenses.suggested` nên `category.ts` thêm tên "Cà phê"/"Coffee" bằng tay).
+- Thêm `lib/receipt/category.ts` `guessReceiptCategory`: bước 2 (tên nhóm trọn từ, đúng 1 nhóm) rồi bước 3 (từ khoá cửa hàng → tên VI+EN). Export `fold` từ `lib/spokenAmount.ts` để dùng lại; không dùng `guessCategory` vì nó khớp chuỗi con, không khớp trọn từ.
+- Thêm `features/receipt/api.ts` `historyCategory` + `escapeLike`: 180 ngày, nhóm nhiều nhất, hoà → mới nhất, bỏ nhóm không còn; lỗi → `null`.
+- Test `__tests__/receiptCategory.test.ts` (AC-R2, R3, R4 + biên). typecheck, lint, 389 test đạt.
+- Quyết định tự chọn: bỏ từ khoá quá chung ("chợ"); `historyCategory` nhận danh sách nhóm Chi từ nơi gọi (bước ghép form làm ở bước khác).
+- Chưa thử trên máy thật (không có adb); ghép vào form làm ở bước khác.
+- Kinh nghiệm: không có gì mới.
+- Đã dọn: không có tiến trình/thư mục tạm.
+
 ### MR
+Title: feat(app): guess expense category from receipt text and history
+
+## Summary
+- `lib/receipt/category.ts`: `guessReceiptCategory` matches a whole category name on the bill, then store keywords (`storeKeywords.ts`, VI + EN names of `expenses.suggested.<key>`).
+- `features/receipt/api.ts`: `historyCategory` picks the user's most used category for the store in the last 180 days (`escapeLike`, error → `null`).
+- `fold` is now exported from `lib/spokenAmount.ts`.
+
+## Impact
+New pure functions only; not wired into the form yet. No migration, no new dependency.
+
+## Note
+Tested with Jest (`receiptCategory.test.ts`: AC-R2, AC-R3, AC-R4, edge cases); `npm run typecheck && npm run lint && npm test` pass (389 tests). Not tried on a device.
