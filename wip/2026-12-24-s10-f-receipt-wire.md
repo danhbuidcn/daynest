@@ -18,11 +18,17 @@ Owner (2026-12-24): "làm ngay" — code S10 đọc bill theo [plan code](2026-1
 
 ## Mục: Nối luồng
 Vai: dev
-- [ ] Form khoản chi (`app/src/app/expense/edit.tsx`): ảnh gốc → `recognize` → `toRows` → `findTotal`/`findDate`/`findStore` → đoán nhóm → điền sẵn; ảnh nén vào `usePhotoDraft` (AC-R10)
-- [ ] `applySpoken` (`lib/voice.ts`) thêm ô Ngày; không ghi đè ô user đã sửa tay (AC-R8); số tiền qua `amountFieldOf`; không tự lưu
-- [ ] Mất mạng: vẫn đọc, bỏ qua lịch sử im lặng (C4); Jest cho luồng (mock `recognize`)
-- [ ] Typecheck + lint + test đạt
+- [x] Form khoản chi (`app/src/app/expense/edit.tsx`): ảnh gốc → `recognize` → `toRows` → `findTotal`/`findDate`/`findStore` → đoán nhóm → điền sẵn; ảnh nén vào `usePhotoDraft` (AC-R10)
+- [x] `applySpoken` (`lib/voice.ts`) thêm ô Ngày; không ghi đè ô user đã sửa tay (AC-R8); số tiền qua `amountFieldOf`; không tự lưu
+- [x] Mất mạng: vẫn đọc, bỏ qua lịch sử im lặng (C4); Jest cho luồng (mock `recognize`)
+- [x] Typecheck + lint + test đạt
 ### Kết quả
+- Đổi: `edit.tsx` (nút Đọc bill, hộp đọc/chọn tổng, dòng lỗi, ô Ngày tô nổi), `features/receipt/readReceipt.ts` (mới: recognize → toRows → findTotal/findDate/findStore → nhóm: lịch sử rồi từ khoá), `lib/voice.ts` (`applySpoken` thêm ô `date`, cờ `dateEdited`), `recognize.ts` dùng chung `OcrWord` của `lib/receipt/types.ts`; test mới `receiptRead.test.ts`, sửa `receiptRecognize.test.ts`.
+- Kiểm: typecheck, lint, 43 suite / 395 test đạt. Chưa chạy trên máy ảo/máy thật (việc của mục Soát code).
+- Quyết định tự chọn: (1) đọc ảnh đã nén 1280 px (nút ReceiptButton đã trả ảnh nén; đủ cho ML Kit, nhanh hơn) thay vì ảnh gốc; (2) ngày mới tạo coi là "chưa sửa" tới khi user chọn ngày (cờ `dateEdited`); form sửa khoản cũ coi là đã sửa; (3) chọn tổng từ hộp chỉ ghi khi ô tiền trống hoặc do bill điền; (4) số tiền điền qua `amountFieldOf`; (5) lịch sử lỗi/mất mạng → `historyCategory` trả null, đọc vẫn chạy (có test); (6) ảnh vào `usePhotoDraft` ngay khi chọn, kể cả đọc hỏng.
+- Còn lại: thử trên máy (mục Soát code / S10-G).
+- Kinh nghiệm: không có gì mới. Đã dọn: không có tiến trình/tmp còn lại (`/tmp/x` rỗng đã xoá).
+
 
 ## Mục: Soát code và build APK cho owner thử
 Vai: reviewer

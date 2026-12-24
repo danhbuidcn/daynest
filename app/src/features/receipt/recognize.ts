@@ -1,8 +1,6 @@
 import { recognizeText } from 'expo-mlkit-ocr';
 
-// One word with its centre y and height, in image pixels. Kept apart from the library's types
-// so the library can be swapped by editing only this file.
-export type OcrWord = { text: string; x: number; y: number; h: number };
+import type { OcrWord } from '@/lib/receipt/types';
 
 export const RECOGNIZE_TIMEOUT_MS = 10_000;
 
@@ -25,9 +23,10 @@ export async function recognize(uri: string): Promise<OcrWord[]> {
       block.lines.flatMap((line) =>
         line.elements.map((e) => ({
           text: e.text,
-          x: e.boundingBox.x,
-          y: e.boundingBox.y + e.boundingBox.height / 2,
-          h: e.boundingBox.height,
+          left: e.boundingBox.x,
+          top: e.boundingBox.y,
+          width: e.boundingBox.width,
+          height: e.boundingBox.height,
         })),
       ),
     );

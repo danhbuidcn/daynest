@@ -14,12 +14,12 @@ describe('recognize', () => {
     mocked.mockReset();
   });
 
-  it('flattens words with centre y and height', async () => {
+  it('flattens words into boxes', async () => {
     mocked.mockResolvedValue({
       text: '',
       blocks: [{ text: '', boundingBox: box(0, 0, 0, 0), lines: [{ text: '', boundingBox: box(0, 0, 0, 0), elements: [{ text: 'TOTAL', boundingBox: box(10, 100, 50, 20) }] }] }],
     });
-    expect(await recognize('file:///a.jpg')).toEqual([{ text: 'TOTAL', x: 10, y: 110, h: 20 }]);
+    expect(await recognize('file:///a.jpg')).toEqual([{ text: 'TOTAL', left: 10, top: 100, width: 50, height: 20 }]);
   });
 
   it('returns [] when the photo has no text', async () => {
