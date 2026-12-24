@@ -33,6 +33,7 @@ Vai: dev
 - Đã dọn: không chạy tiến trình nền.
 
 ### MR
+
 Title: feat(app): add receipt scan button and dialogs
 
 ## Summary
