@@ -33,13 +33,13 @@ Vai: dev
 ### MR
 Title: feat(app): add on-device text recognition library for receipt scan
 
-## Summary
+**Summary**
 - Add `expo-mlkit-ocr` 0.2.7 and its Expo plugin.
 - Add `recognize(uri)` in `app/src/features/receipt/recognize.ts`: returns words with position, 10 s timeout, errors as `ReceiptError`.
 
-## Impact
+**Impact**
 - No screen, DB or migration change. Native build now includes ML Kit text recognition.
 - APK size increase not measured (no JDK on the build machine); limit is +20 MB, check with `npm run release` before/after.
 
-## Note
+**Note**
 - Tested: typecheck, lint, Jest (358 tests, 4 new with a mocked library); `expo prebuild` succeeds. Not tried on a device.
