@@ -781,5 +781,20 @@
     "evening": "Hôm nay bạn đã hoàn thành {{done}}/{{total}} việc",
     "eveningAll_one": "Hôm nay bạn đã hoàn thành cả {{count}} việc",
     "eveningAll_other": "Hôm nay bạn đã hoàn thành cả {{count}} việc"
+  },
+  "receipt": {
+    "scan": "Đọc bill",
+    "scanTitle": "Đọc bill",
+    "hint": "Chụp thẳng, đủ sáng, bill chiếm cả khung.",
+    "takePhoto": "Chụp bill",
+    "choosePhoto": "Chọn ảnh có sẵn",
+    "cancel": "Huỷ",
+    "reading": "Đang đọc bill…",
+    "whichTotal": "Số nào là tổng tiền?",
+    "manual": "Nhập tay",
+    "noLabel": "Không có chữ",
+    "filled": "Đã điền từ bill. Vui lòng kiểm tra trước khi lưu.",
+    "unread": "Chưa đọc được bill. Vui lòng chụp lại rõ hơn hoặc nhập tay.",
+    "noTotal": "Chưa thấy tổng tiền trên bill. Vui lòng nhập tay."
   }
 }
