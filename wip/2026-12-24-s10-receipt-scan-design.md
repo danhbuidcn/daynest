@@ -1,9 +1,11 @@
 # S10: Chụp bill → đọc số tiền + gợi ý nhóm — spec, khả thi, mockup, plan code
 
 ## Handoff
-2026-12-24 — phiên 2 dừng vì context dài.
-- Xong: Mục BA (4/4), Mục Architect (4/4) → [feasibility.md](../docs/specs/sprint-10/feasibility.md), mã spike `docs/specs/sprint-10/spike/`.
-- Tiếp (bước 1 của phiên 3): sửa spec `docs/specs/sprint-10/index.md` + `docs/specs/index.md` §2 theo dòng "Còn cho Designer/phiên sau" ở `### Kết quả` Mục Architect. Rồi Mục Designer (mockup theo `docs/specs/sprint-9/design/mockups.html`, plan code `wip/2026-12-24-s10-code-plan.md` theo feasibility §5), cuối cùng `## MR` + đổi dòng index sang `✅ xong`.
+2026-12-24 — phiên 3 dừng vì context dài.
+- Xong phiên 3: sửa spec theo owner chốt A (commit `8c0cd47`: Trạng thái, R1 dòng hướng dẫn chụp, R4 "không nhãn tổng → luôn hỏi", §4, §5 bỏ 3 dòng máy chủ, bỏ AC-R12, Q1 "Owner chốt A", Q2 "không áp dụng"; `docs/specs/index.md` §2). Mockup `docs/specs/sprint-10/design/mockups.html` (commit `4df1063`): dựng từ CSS + icon S9, 14 màn A1–A4, B1–B6, C1–C4, nút VI/EN, chú thích 2 thứ tiếng. JS chạy được (`new Function` ok), **chưa mở trình duyệt**.
+- Quyết định Designer: nút "Đọc bill" là viên thuốc dưới dòng số tiền (không cạnh mic) vì số 7 chữ số + mic + viên thuốc > 296 px bề rộng nội dung máy 360 px. Ghi lại vào `### Kết quả` Mục Designer.
+- Tiếp (phiên 4): (1) tick bước mockup; (2) mở mockup bằng playwright (file://), đo tràn: `[...document.querySelectorAll('.phone *')].filter(e=>e.scrollWidth>e.clientWidth+1 || e.getBoundingClientRect().right>e.closest('.phone').getBoundingClientRect().right)`, bấm EN rồi tìm chữ có dấu Việt trong `.phone` + `figcaption` + `h2`; chụp 1 ảnh mỗi nhóm, sửa nếu lỗi; (3) plan code `wip/2026-12-24-s10-code-plan.md` theo feasibility §5 + bảng ước công (S10-A…G, G = thử máy thật ≥ 10 bill); (4) `### Kết quả` Mục Designer + `## MR` + dòng index `wip/index.md` sang `✅ xong`.
+- Cũ phiên 2: Mục BA (4/4), Mục Architect (4/4) → [feasibility.md](../docs/specs/sprint-10/feasibility.md), mã spike `docs/specs/sprint-10/spike/`.
 - Ghi chú cũ phiên 1 (đã dùng, giữ để tham khảo cách B/C):
   - ML Kit Text Recognition v2 hỗ trợ tiếng Việt (Latin, mức "supported") — https://developers.google.com/ml-kit/vision/text-recognition/v2/languages (2026-12-24). Thư viện Expo: `expo-mlkit-ocr` (Expo Module, cần dev build — app đã dùng `expo prebuild`), `expo-text-extractor`, `@react-native-ml-kit/text-recognition`.
   - Claude Haiku 5.5: 0,10 / 0,50 USD mỗi 1 triệu token vào/ra; Sonnet 5.5: 2 / 10; Haiku 4.5: 1 / 5 — https://platform.claude.com/docs/en/about-claude/pricing (2026-12-24). Token ảnh = ⌈w/28⌉×⌈h/28⌉ → 1280×960 ≈ 1.610 token — https://platform.claude.com/docs/en/build-with-claude/vision. Ước 1 bill ≈ 2.100 token vào + 150 ra → Haiku 5.5 ≈ 0,29 USD/1.000 bill; Sonnet 5.5 ≈ 5,7 USD/1.000.
