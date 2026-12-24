@@ -34,13 +34,13 @@ Vai: dev
 ### MR
 Title: feat(app): guess expense category from receipt text and history
 
-## Summary
+#### Summary
 - `lib/receipt/category.ts`: `guessReceiptCategory` matches a whole category name on the bill, then store keywords (`storeKeywords.ts`, VI + EN names of `expenses.suggested.<key>`).
 - `features/receipt/api.ts`: `historyCategory` picks the user's most used category for the store in the last 180 days (`escapeLike`, error → `null`).
 - `fold` is now exported from `lib/spokenAmount.ts`.
 
-## Impact
+#### Impact
 New pure functions only; not wired into the form yet. No migration, no new dependency.
 
-## Note
+#### Note
 Tested with Jest (`receiptCategory.test.ts`: AC-R2, AC-R3, AC-R4, edge cases); `npm run typecheck && npm run lint && npm test` pass (389 tests). Not tried on a device.
