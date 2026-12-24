@@ -4,7 +4,7 @@
 Owner thử APK có tính năng đọc bill (S10). Cần ≥ 10 bill thật để biết đọc đúng bao nhiêu %. Không cần mạng cho phần đọc chữ.
 
 ## Chuẩn bị
-- Cài APK: `app/dist/daynest-9.0.0-15.apk` (ở máy chính, thư mục `daynest/app/dist/`). Cài đè bản cũ, đăng nhập Google như thường.
+- Cài APK: `/home/thuongbv/Documents/Projects/laboratory/daynest/app/dist/daynest-s10-test.apk` (85,2 MB, chỉ chip ARM; bản cũ 147,8 MB). Cài đè bản cũ, đăng nhập Google như thường.
 - Chuẩn bị 10 bill thật: ≥ 3 siêu thị, ≥ 3 quán ăn/cà phê, ≥ 2 bill tiếng Anh/nhiều dòng, ≥ 1 bill nhăn hoặc mờ, ≥ 1 bill dài (hơn 15 dòng).
 - Mỗi bill: Chi → Khoản chi mới → "Đọc bill" → "Chọn ảnh có sẵn" (hoặc chụp). Bấm đồng hồ khi bấm chọn ảnh, dừng khi số tiền hiện ra.
 - Không bấm Lưu nếu số sai; ghi vào bảng rồi thoát.

@@ -27,6 +27,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     './plugins/withReleaseSigning',
+    './plugins/withArmOnly',
     'expo-router',
     'expo-font',
     'expo-mlkit-ocr',
