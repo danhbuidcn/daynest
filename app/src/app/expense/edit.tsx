@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View } from 'react-native';
 
@@ -26,8 +26,14 @@ import { MiniCalendarPicker } from '@/features/expenses/MiniCalendarPicker';
 import { EXPENSES_KEY, hideExpense, useExpenseCategories, useExpenseWrites, useExpensesInRange } from '@/features/expenses/useExpenses';
 import { PhotoField } from '@/features/attachments/PhotoField';
 import { usePhotoDraft } from '@/features/attachments/usePhotoDraft';
+import { PickTotalDialog } from '@/features/receipt/PickTotalDialog';
+import { ReadingDialog } from '@/features/receipt/ReadingDialog';
+import { ReceiptButton } from '@/features/receipt/ReceiptButton';
+import { ReceiptError, type ReceiptErrorKind } from '@/features/receipt/ReceiptError';
+import { readReceipt, type ReceiptReading } from '@/features/receipt/readReceipt';
 import { useVoice } from '@/features/voice/useVoice';
 import { voiceSupported } from '@/features/voice/useVoiceInput';
+import type { CompressedPhoto } from '@/features/attachments/pick';
 import { useErrorToast } from '@/features/network/useErrorToast';
 import { useOnline } from '@/features/network/useOnline';
 import { isoDate, parseIsoDate, weekdayOf } from '@/lib/calendar/monthGrid';
@@ -103,6 +109,13 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
   // Fields the voice filled (accent border) and the note line under the card (spec S9 §4.2, §5).
   const [voiced, setVoiced] = useState<ReadonlySet<VoiceField>>(new Set());
   const [voiceNote, setVoiceNote] = useState<'filled' | 'noAmount' | null>(null);
+  // Receipt scan: the photo being read (dialog), the amounts to choose from, and the notes under the amount.
+  const [reading, setReading] = useState<CompressedPhoto | null>(null);
+  const [askTotal, setAskTotal] = useState<number[] | null>(null);
+  const [receiptError, setReceiptError] = useState<ReceiptErrorKind | null>(null);
+  const [receiptNote, setReceiptNote] = useState(false);
+  const [dateEdited, setDateEdited] = useState(!!expense);
+  const readId = useRef(0);
   const draft = usePhotoDraft({ kind: 'expense', id: expense?.id ?? newId }, DEFAULT_LIMITS.expense, !!expense);
   // A repeating new expense becomes a rule: its generated rows get no photos.
   const photosAllowed = !!expense || repeat === 'none';
@@ -128,6 +141,56 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
     setForm({ ...form, ...rest, ...(spokenAmount === undefined ? {} : { amount: { amount: spokenAmount, exact: false } }) });
     setVoiced(new Set([...voiced, ...filled]));
     setVoiceNote(spoken.amount === null ? 'noAmount' : 'filled');
+  };
+  const applyReceipt = (r: ReceiptReading) => {
+    const { patch, filled } = applySpoken(
+      { ...form, amount: form.amount.amount, dateEdited },
+      voiced,
+      { amount: r.amount, note: r.store ?? '', categoryId: r.categoryId, date: r.date },
+    );
+    const { amount: spokenAmount, date, ...rest } = patch;
+    setForm({
+      ...form,
+      ...rest,
+      ...(spokenAmount === undefined ? {} : { amount: amountFieldOf(r.amount!) }),
+      ...(date === undefined ? {} : { spentOn: parseIsoDate(date) }),
+    });
+    setVoiced(new Set([...voiced, ...filled]));
+    setReceiptNote(filled.length > 0);
+  };
+
+  // Photo -> read on the device -> fill the empty fields. Nothing is saved; the user checks and saves.
+  const onReceiptPhoto = async (photo: CompressedPhoto) => {
+    const id = ++readId.current;
+    draft.add([photo]);
+    setReceiptError(null);
+    setReceiptNote(false);
+    setReading(photo);
+    try {
+      const r = await readReceipt(photo.uri, categories.map((c) => ({ id: c.id, name: categoryName(t, c) })), new Date());
+      if (id !== readId.current) return; // cancelled
+      setReading(null);
+      if (!r) return setReceiptError('unread');
+      if (r.amount === null && r.ask.length === 0) setReceiptError('noTotal');
+      if (r.ask.length > 0) setAskTotal(r.ask);
+      applyReceipt(r);
+    } catch {
+      if (id !== readId.current) return;
+      setReading(null);
+      setReceiptError('unread');
+    }
+  };
+  const cancelReading = () => {
+    readId.current += 1;
+    setReading(null);
+  };
+  const pickTotal = (chosen: number | null) => {
+    setAskTotal(null);
+    if (chosen === null) setReceiptError('noTotal');
+    else if (form.amount.amount === '' || voiced.has('amount')) {
+      setForm((f) => ({ ...f, amount: amountFieldOf(chosen) }));
+      setVoiced((v) => new Set([...v, 'amount']));
+    }
   };
   const voice = useVoice({ onText: onSpoken, example: t('voice.example') });
 
@@ -260,6 +323,13 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
           </Pressable>
         ) : null}
       </View>
+      <ReceiptButton slots={draft.slots} limit={DEFAULT_LIMITS.expense} onPhoto={(p) => void onReceiptPhoto(p)} />
+      <ReceiptError kind={receiptError} />
+      {receiptNote ? (
+        <AppText variant="caption" color={colors.primaryDark} style={styles.center}>
+          {t('receipt.filled')}
+        </AppText>
+      ) : null}
       {voiceNote ? (
         <AppText variant="caption" color={voiceNote === 'noAmount' ? colors.error : colors.primaryDark} style={styles.center}>
           {t(voiceNote === 'noAmount' ? 'voice.noAmount' : 'voice.filled')}
@@ -274,7 +344,7 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
           </AppText>
           <Icon name="chevron" size={18} color={colors.textMuted} />
         </Pressable>
-        <Row icon="calendar" onPress={() => setPickDate(true)}>
+        <Row icon="calendar" highlight={voiced.has('date')} onPress={() => setPickDate(true)}>
           <AppText numberOfLines={1} style={styles.grow}>
             {dateLabel()}
           </AppText>
@@ -325,14 +395,25 @@ function ExpenseForm({ initial, expense, initialRepeat }: { initial: FormState; 
         weekStart={settings.weekStart}
         currentLabel={t('expenses.current.day')}
         onSelect={(spentOn) => {
+          typed('date');
+          setDateEdited(true);
           setForm({ ...form, spentOn });
           setPickDate(false);
         }}
         onCurrent={() => {
+          typed('date');
+          setDateEdited(true);
           setForm({ ...form, spentOn: todayIn(settings.timeZone) });
           setPickDate(false);
         }}
         onClose={() => setPickDate(false)}
+      />
+      <ReadingDialog visible={reading !== null} photoUri={reading?.thumbUri} onCancel={cancelReading} />
+      <PickTotalDialog
+        visible={askTotal !== null}
+        options={(askTotal ?? []).map((amount) => ({ amount, label: '' }))}
+        onPick={pickTotal}
+        onManual={() => pickTotal(null)}
       />
       <ChoiceDialog
         visible={pickRepeat}

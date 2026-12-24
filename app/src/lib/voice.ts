@@ -26,16 +26,19 @@ export function failureOf(code: string): VoiceFailure | null {
   }
 }
 
-export type VoiceField = 'amount' | 'category' | 'note';
-export type VoiceForm = { amount: string; categoryId: string | null; note: string };
+export type VoiceField = 'amount' | 'category' | 'note' | 'date';
+// `dateEdited`: the user picked the date by hand (a new expense starts on today, so "empty" is not enough).
+export type VoiceForm = { amount: string; categoryId: string | null; note: string; dateEdited?: boolean };
+// `date` is `YYYY-MM-DD`; only the receipt flow sets it.
+export type SpokenFields = SpokenExpense & { date?: string | null };
 
 // A second take overwrites the fields the voice filled and empty ones; fields the user typed stay.
 export function applySpoken(
   form: VoiceForm,
   voiced: ReadonlySet<VoiceField>,
-  spoken: SpokenExpense,
-): { patch: Partial<VoiceForm>; filled: VoiceField[] } {
-  const patch: Partial<VoiceForm> = {};
+  spoken: SpokenFields,
+): { patch: Partial<Omit<VoiceForm, 'dateEdited'>> & { date?: string }; filled: VoiceField[] } {
+  const patch: Partial<Omit<VoiceForm, 'dateEdited'>> & { date?: string } = {};
   const filled: VoiceField[] = [];
   const free = (field: VoiceField, empty: boolean) => voiced.has(field) || empty;
   if (spoken.amount !== null && free('amount', form.amount === '')) {
@@ -49,6 +52,10 @@ export function applySpoken(
   if (spoken.note !== '' && free('note', form.note.trim() === '')) {
     patch.note = spoken.note.slice(0, NOTE_MAX);
     filled.push('note');
+  }
+  if (spoken.date && free('date', !form.dateEdited)) {
+    patch.date = spoken.date;
+    filled.push('date');
   }
   return { patch, filled };
 }
