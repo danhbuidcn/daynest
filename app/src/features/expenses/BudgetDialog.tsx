@@ -11,7 +11,7 @@ import { useToast } from '@/components/Toast';
 import { useErrorToast } from '@/features/network/useErrorToast';
 import { useOnline } from '@/features/network/useOnline';
 import { success } from '@/lib/haptics';
-import { formatAmountInput, groupThousands, parseAmount } from '@/lib/expenses';
+import { amountFieldOf, amountOf, backspaceAmount, emptyAmountField, hasTail, THOUSAND_TAIL, typeAmount, typedPart } from '@/lib/thousandInput';
 import { monthKey } from '@/lib/expenses/budget';
 import { makeStyles, space } from '@/theme';
 import { useSaveBudget } from './useBudget';
@@ -42,11 +42,11 @@ function BudgetForm({
   const failed = useErrorToast();
   const { canWrite } = useOnline();
   const save = useSaveBudget();
-  const [text, setText] = useState(current ? groupThousands(current.amount) : '');
+  const [text, setText] = useState(current ? amountFieldOf(current.amount) : emptyAmountField);
   const [everyMonth, setEveryMonth] = useState(current?.kind !== 'month');
 
-  const amount = text ? parseAmount(text) : null;
-  const invalid = text !== '' && amount === null;
+  const amount = amountOf(text);
+  const invalid = text.amount !== '' && amount === null;
 
   const submit = () => {
     if (invalid) return;
@@ -70,8 +70,12 @@ function BudgetForm({
       </AppText>
       <TextField
         label={t('expenses.budget.amount')}
-        value={text}
-        onChangeText={(v) => setText(formatAmountInput(v))}
+        value={typedPart(text)}
+        onChangeText={(v) => setText(typeAmount(text, v))}
+        onKeyPress={(e) => {
+          if (e.nativeEvent.key === 'Backspace') setText(backspaceAmount(text));
+        }}
+        suffix={hasTail(text) ? THOUSAND_TAIL : undefined}
         keyboardType="number-pad"
         error={invalid ? t('expenses.budget.invalid') : null}
       />

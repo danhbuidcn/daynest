@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { AmountInput } from '@/components/AmountInput';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ChoiceDialog, ConfirmDialog } from '@/components/Dialog';
@@ -26,7 +27,8 @@ import { useOnline } from '@/features/network/useOnline';
 import { isoDate, parseIsoDate, weekdayOf } from '@/lib/calendar/monthGrid';
 import { todayIn } from '@/lib/calendar/timeZone';
 import { success } from '@/lib/haptics';
-import { formatAmountInput, groupThousands, NOTE_MAX, parseAmount } from '@/lib/expenses';
+import { NOTE_MAX } from '@/lib/expenses';
+import { amountFieldOf, amountOf } from '@/lib/thousandInput';
 import { anchorOf, FREQUENCIES, type Frequency } from '@/lib/expenses/recurrence';
 import type { SolarDate } from '@/lib/lunar';
 import { makeStyles, radius, space, useTheme } from '@/theme';
@@ -51,7 +53,7 @@ function RecurrenceForm({ rule }: { rule: Recurrence }) {
   const { canWrite } = useOnline();
   const { save, remove } = useRecurrenceWrites();
   const categories = useExpenseCategories().data ?? [];
-  const [amountText, setAmountText] = useState(groupThousands(rule.amount));
+  const [amountText, setAmountText] = useState(amountFieldOf(rule.amount));
   const [categoryId, setCategoryId] = useState(rule.categoryId);
   const [note, setNote] = useState(rule.note);
   const [kind, setKind] = useState<ExpenseKind>(rule.kind);
@@ -64,7 +66,7 @@ function RecurrenceForm({ rule }: { rule: Recurrence }) {
   const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const amount = parseAmount(amountText);
+  const amount = amountOf(amountText);
   const offline = !canWrite;
   const category = categories.find((c) => c.id === categoryId);
 
@@ -131,15 +133,7 @@ function RecurrenceForm({ rule }: { rule: Recurrence }) {
         <AppText variant="caption" color={colors.textMuted}>
           {t('expenses.form.amount')}
         </AppText>
-        <TextInput
-          value={amountText}
-          onChangeText={(text) => setAmountText(formatAmountInput(text))}
-          keyboardType="number-pad"
-          placeholder="0"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel={t('expenses.form.amount')}
-          style={[styles.amountInput, kind === 'income' && styles.amountIncome]}
-        />
+        <AmountInput value={amountText} onChange={setAmountText} label={t('expenses.form.amount')} income={kind === 'income'} />
       </View>
       <View style={styles.card}>
         <Pressable accessibilityRole="button" onPress={() => setPickCategory(true)} style={styles.row}>
@@ -248,17 +242,6 @@ function Row({ icon, onPress, children }: { icon: IconName; onPress?: () => void
 const useStyles = makeStyles(({ colors, shadow, type }) => ({
   footer: { gap: 10 },
   amountBox: { alignItems: 'center', paddingTop: space.sm, gap: 6 },
-  amountInput: {
-    ...type.title,
-    color: colors.text,
-    textAlign: 'center',
-    minWidth: 120,
-    paddingHorizontal: space.sm,
-    paddingBottom: 6,
-    borderBottomWidth: 2,
-    borderBottomColor: colors.primary,
-  },
-  amountIncome: { color: colors.primaryDark },
   card: { backgroundColor: colors.surface, borderRadius: radius.card, paddingVertical: space.xs, paddingHorizontal: space.lg, ...shadow },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },
