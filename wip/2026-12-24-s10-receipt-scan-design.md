@@ -52,7 +52,8 @@ Vai: ba
 ## Mục: Điều tra khả thi
 Vai: architect
 Phụ thuộc: Phạm vi và luồng người dùng
-- [ ] Chọn thư viện đọc chữ trên máy cho Expo SDK 57 (ML Kit text recognition, chạy được với prebuild hiện có) — so 2–3 thư viện theo: còn bảo trì, đọc dấu tiếng Việt, kích thước APK tăng, cần mạng không
+- [x] Chọn thư viện đọc chữ trên máy cho Expo SDK 57 (ML Kit text recognition, chạy được với prebuild hiện có) — so 2–3 thư viện theo: còn bảo trì, đọc dấu tiếng Việt, kích thước APK tăng, cần mạng không
+  - Chọn `expo-mlkit-ocr` 0.2.7 (Expo Module, MIT, ML Kit gói sẵn, trả khung chữ từng dòng). So 3 thư viện: feasibility §2.
 - [ ] Spike: ≥ 10 ảnh bill VN (siêu thị, quán cà phê, hoá đơn điện, bill viết tay) — chạy chữ đọc được qua luật tách tổng tiền (hàm thuần TS, dùng lại `spokenAmount.ts` nếu hợp) — đo % đúng tổng tiền + % đúng nhóm gợi ý; ghi nguồn ảnh. Spike trên máy tính được (vd Tesseract/ML Kit mẫu) nếu chưa build app
 - [ ] Thiết kế gợi ý nhóm: dùng lại `guessCategory` (từ khoá trên bill khớp tên nhóm của user); chỉ đề xuất học từ lịch sử nếu không cần bảng/cột mới
 - [ ] Ghi `docs/specs/sprint-10/feasibility.md`: thư viện chọn, số đo spike, rủi ro (bill VN đọc sai), kết luận + ước công S/M/L
