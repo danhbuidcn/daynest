@@ -781,5 +781,20 @@
     "evening": "Today you completed {{done}}/{{total}} tasks",
     "eveningAll_one": "Today you completed your {{count}} task",
     "eveningAll_other": "Today you completed all {{count}} tasks"
+  },
+  "receipt": {
+    "scan": "Scan receipt",
+    "scanTitle": "Scan a receipt",
+    "hint": "Hold the phone straight, use good light, fill the frame with the receipt.",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a photo",
+    "cancel": "Cancel",
+    "reading": "Reading the receipt…",
+    "whichTotal": "Which amount is the total?",
+    "manual": "Enter manually",
+    "noLabel": "No label",
+    "filled": "Filled in from the receipt. Please check before saving.",
+    "unread": "Couldn't read the receipt. Please retake a clearer photo or enter it manually.",
+    "noTotal": "Couldn't find the total. Please enter it manually."
   }
 }

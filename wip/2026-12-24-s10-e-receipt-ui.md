@@ -17,8 +17,31 @@ Owner (2026-12-24): "làm ngay" — code S10 đọc bill theo [plan code](2026-1
 
 ## Mục: Nút và hộp thoại đọc bill
 Vai: dev
-- [ ] `features/receipt/ReceiptButton.tsx` theo mockup A1–A4: viên thuốc "Đọc bill" dòng riêng dưới Số tiền + mic, chỉ ở Chi; hộp chọn nguồn giữa màn + dòng hướng dẫn chụp; nút mờ + toast khi 3/3 ảnh; quyền máy ảnh dùng hộp S9
-- [ ] Hộp "Đang đọc bill…" + Huỷ (B1), hộp "Số nào là tổng tiền?" + "Nhập tay" (B4, B5), lỗi dưới ô Số tiền (C1, C2) — nhận dữ liệu qua props, chưa nối luồng
-- [ ] i18n `receipt.*` ở `en.json` + `vi.json` (câu chữ spec §5); cờ `RECEIPT_SCAN_ENABLED` trong `lib/receipt/index.ts`
-- [ ] Typecheck + lint + test đạt; ghi màn nào chưa xem bằng mắt
+- [x] `features/receipt/ReceiptButton.tsx` theo mockup A1–A4: viên thuốc "Đọc bill" dòng riêng dưới Số tiền + mic, chỉ ở Chi; hộp chọn nguồn giữa màn + dòng hướng dẫn chụp; nút mờ + toast khi 3/3 ảnh; quyền máy ảnh dùng hộp S9
+- [x] Hộp "Đang đọc bill…" + Huỷ (B1), hộp "Số nào là tổng tiền?" + "Nhập tay" (B4, B5), lỗi dưới ô Số tiền (C1, C2) — nhận dữ liệu qua props, chưa nối luồng
+- [x] i18n `receipt.*` ở `en.json` + `vi.json` (câu chữ spec §5); cờ `RECEIPT_SCAN_ENABLED` trong `lib/receipt/index.ts`
+- [x] Typecheck + lint + test đạt; ghi màn nào chưa xem bằng mắt
+### Kết quả
+- `ReceiptButton.tsx`: viên thuốc "Đọc bill" + hộp chọn nguồn + dòng hướng dẫn; 3/3 ảnh → mờ + toast `attachments.limit`; quyền máy ảnh dùng `PermissionDialog` S9. Trả ảnh qua `onPhoto(photo)`; chưa gắn vào form (nối luồng là bước khác).
+- `ReadingDialog.tsx` (B1), `PickTotalDialog.tsx` (B4, B5; tối đa 3 dòng, dùng `formatVnd`), `ReceiptError.tsx` (C1, C2). Nhận dữ liệu qua props.
+- i18n `receipt.*` ở `en.json` + `vi.json`; cờ `RECEIPT_SCAN_ENABLED` ở `lib/receipt/index.ts` (file mới).
+- Kiểm: typecheck + lint + 389 test đạt.
+- Quyết định tự chọn: dùng icon `camera` (chưa có icon "scan" trong `Icon.tsx`, không thêm để sửa ít); viên thuốc không đặt trong form (bước nối luồng làm).
+- Chưa xem bằng mắt: cả 5 màn (A1–A4, B1, B4/B5, C1/C2) — chưa chạy máy ảo vì chưa gắn vào form.
+- Khách hài lòng: không có dòng customer-feedback khớp daynest/DEV riêng cho bước này; hộp giữa màn theo taste chung.
+- Kinh nghiệm: không có gì mới.
+- Đã dọn: không chạy tiến trình nền.
+
 ### MR
+Title: feat(app): add receipt scan button and dialogs
+
+## Summary
+- Add the "Scan receipt" pill (`ReceiptButton`) with the source box, photo tip, 3/3 dimming + toast and S9 camera permission box.
+- Add `ReadingDialog`, `PickTotalDialog` and `ReceiptError` (props only, not wired to the form yet).
+- Add `receipt.*` strings (vi + en) and the `RECEIPT_SCAN_ENABLED` flag in `lib/receipt/index.ts`.
+
+## Impact
+New files under `app/src/features/receipt/`, `app/src/lib/receipt/index.ts`; two locale files get a new `receipt` block. No form, DB or behavior change.
+
+## Note
+Tested: `npm run typecheck && npm run lint && npm test` (389 tests pass). Screens not yet checked by eye; the flow step wires them into the form.
