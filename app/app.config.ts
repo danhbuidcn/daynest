@@ -29,6 +29,7 @@ const config: ExpoConfig = {
     './plugins/withReleaseSigning',
     'expo-router',
     'expo-font',
+    'expo-mlkit-ocr',
     '@react-native-community/datetimepicker',
     ['expo-image-picker', { cameraPermission: 'Daynest uses the camera to take photos for expenses and notes.', photosPermission: false }],
     ['expo-speech-recognition', { microphonePermission: 'Daynest uses the microphone to enter expenses and notes by voice.', speechRecognitionPermission: 'Daynest uses speech recognition to turn what you say into text.' }],

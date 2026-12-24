@@ -4,7 +4,7 @@ Mỗi việc 1 file `<ngày>-<tên-tiếng-anh>.md`. Việc mới: tạo file m�
 
 | Ngày | Việc | Trạng thái | File |
 | --- | --- | --- | --- |
-| 2026-12-24 | S10: Thư viện đọc chữ (bước S10-A) | 🔄 đang làm | [2026-12-24-s10-a-ocr-library.md](2026-12-24-s10-a-ocr-library.md) |
+| 2026-12-24 | S10: Thư viện đọc chữ (bước S10-A) | ✅ xong | [2026-12-24-s10-a-ocr-library.md](2026-12-24-s10-a-ocr-library.md) |
 | 2026-12-24 | S10: Chụp bill → đọc số tiền + gợi ý nhóm — spec, khả thi, mockup, plan code | ✅ xong | [2026-12-24-s10-receipt-scan-design.md](2026-12-24-s10-receipt-scan-design.md) |
 | 2026-12-23 | S9: Owner thử máy thật đạt — tick DoD còn lại | ✅ xong | [2026-12-23-s9-owner-tested.md](2026-12-23-s9-owner-tested.md) |
 | 2026-12-23 | S9: Sửa ghi sai "owner thử đạt" sau release v9.0.0 | ✅ xong | [2026-12-23-s9-fix-test-status.md](2026-12-23-s9-fix-test-status.md) |

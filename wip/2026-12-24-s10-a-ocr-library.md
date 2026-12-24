@@ -17,8 +17,29 @@ Owner (2026-12-24): "làm ngay" — code S10 đọc bill theo [plan code](2026-1
 
 ## Mục: Cài thư viện đọc chữ
 Vai: dev
-- [ ] Cài `expo-mlkit-ocr` 0.2.7 vào `app/`, cấu hình plugin, `npx expo prebuild` chạy được
-- [ ] `app/src/features/receipt/recognize.ts`: `recognize(uri): Promise<OcrWord[]>`, timeout 10 s, lỗi → `ReceiptError('unreadable' | 'timeout')`; Jest với mock thư viện
-- [ ] Build APK release (`cd app && npm run release` hoặc lệnh build hiện có) trước/sau khi thêm thư viện, ghi APK tăng bao nhiêu MB (giới hạn +20 MB; vượt → dừng, ghi `Cần PO:`)
-- [ ] Typecheck + lint + test đạt, ghi số test
+- [x] Cài `expo-mlkit-ocr` 0.2.7 vào `app/`, cấu hình plugin, `npx expo prebuild` chạy được
+- [x] `app/src/features/receipt/recognize.ts`: `recognize(uri): Promise<OcrWord[]>`, timeout 10 s, lỗi → `ReceiptError('unreadable' | 'timeout')`; Jest với mock thư viện
+- [ ] (chưa làm được: máy không có JDK) Build APK release (`cd app && npm run release` hoặc lệnh build hiện có) trước/sau khi thêm thư viện, ghi APK tăng bao nhiêu MB (giới hạn +20 MB; vượt → dừng, ghi `Cần PO:`)
+- [x] Typecheck + lint + test đạt, ghi số test
+### Kết quả
+- Đã cài `expo-mlkit-ocr` 0.2.7 (pin cố định), thêm plugin vào `app/app.config.ts`; `npx expo prebuild --platform android` chạy xong, không lỗi.
+- `recognize.ts`: `recognize(uri)` trả `OcrWord[]` (text, x, y giữa dòng, h), timeout 10 s, lỗi → `ReceiptError('unreadable'|'timeout')`. Test `receiptRecognize.test.ts` (4 ca, mock thư viện).
+- Typecheck + lint đạt; Jest 39 suite, 358 test đạt.
+- **Chưa làm: đo APK tăng bao nhiêu MB.** Máy build không có JDK/Android SDK nên không chạy được Gradle. Cần đo trên máy có JDK (`npm run release` trước/sau). Ước tính từ tài liệu ML Kit (mô hình Latin gói sẵn): vài MB mỗi ABI, chưa xác nhận.
+- Chưa thử trên máy thật (không có adb); owner thử ở bước G.
+- Quyết định tự chọn: giữ `OcrWord` riêng, không dùng kiểu của thư viện, để đổi thư viện chỉ sửa 1 file.
+- Kinh nghiệm: không có gì mới. Đã dọn: xoá `app/android` do prebuild tạo.
+
 ### MR
+Title: feat(app): add on-device text recognition library for receipt scan
+
+## Summary
+- Add `expo-mlkit-ocr` 0.2.7 and its Expo plugin.
+- Add `recognize(uri)` in `app/src/features/receipt/recognize.ts`: returns words with position, 10 s timeout, errors as `ReceiptError`.
+
+## Impact
+- No screen, DB or migration change. Native build now includes ML Kit text recognition.
+- APK size increase not measured (no JDK on the build machine); limit is +20 MB, check with `npm run release` before/after.
+
+## Note
+- Tested: typecheck, lint, Jest (358 tests, 4 new with a mocked library); `expo prebuild` succeeds. Not tried on a device.
