@@ -4,6 +4,7 @@ Mỗi việc 1 file `<ngày>-<tên-tiếng-anh>.md`. Việc mới: tạo file m�
 
 | Ngày | Việc | Trạng thái | File |
 | --- | --- | --- | --- |
+| 2026-12-24 | S10: Nối luồng đọc bill + kiểm (bước S10-F) | 🔄 đang làm | [2026-12-24-s10-f-receipt-wire.md](2026-12-24-s10-f-receipt-wire.md) |
 | 2026-12-24 | S10: Giao diện đọc bill (bước S10-E) | ✅ xong | [2026-12-24-s10-e-receipt-ui.md](2026-12-24-s10-e-receipt-ui.md) |
 | 2026-12-24 | S10: Đoán nhóm từ bill (bước S10-D) | ✅ xong | [2026-12-24-s10-d-receipt-category.md](2026-12-24-s10-d-receipt-category.md) |
 | 2026-12-24 | S10: Ngày + tên cửa hàng trên bill (bước S10-C) | ✅ xong | [2026-12-24-s10-c-receipt-meta.md](2026-12-24-s10-c-receipt-meta.md) |
