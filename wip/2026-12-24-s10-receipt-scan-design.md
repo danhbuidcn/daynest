@@ -1,22 +1,5 @@
 # S10: Chụp bill → đọc số tiền + gợi ý nhóm — spec, khả thi, mockup, plan code
 
-## Handoff
-2026-12-24 — phiên 3 dừng vì context dài.
-- Xong phiên 3: sửa spec theo owner chốt A (commit `8c0cd47`: Trạng thái, R1 dòng hướng dẫn chụp, R4 "không nhãn tổng → luôn hỏi", §4, §5 bỏ 3 dòng máy chủ, bỏ AC-R12, Q1 "Owner chốt A", Q2 "không áp dụng"; `docs/specs/index.md` §2). Mockup `docs/specs/sprint-10/design/mockups.html` (commit `4df1063`): dựng từ CSS + icon S9, 14 màn A1–A4, B1–B6, C1–C4, nút VI/EN, chú thích 2 thứ tiếng. JS chạy được (`new Function` ok), **chưa mở trình duyệt**.
-- Quyết định Designer: nút "Đọc bill" là viên thuốc dưới dòng số tiền (không cạnh mic) vì số 7 chữ số + mic + viên thuốc > 296 px bề rộng nội dung máy 360 px. Ghi lại vào `### Kết quả` Mục Designer.
-- Tiếp (phiên 4): (1) tick bước mockup; (2) mở mockup bằng playwright (file://), đo tràn: `[...document.querySelectorAll('.phone *')].filter(e=>e.scrollWidth>e.clientWidth+1 || e.getBoundingClientRect().right>e.closest('.phone').getBoundingClientRect().right)`, bấm EN rồi tìm chữ có dấu Việt trong `.phone` + `figcaption` + `h2`; chụp 1 ảnh mỗi nhóm, sửa nếu lỗi; (3) plan code `wip/2026-12-24-s10-code-plan.md` theo feasibility §5 + bảng ước công (S10-A…G, G = thử máy thật ≥ 10 bill); (4) `### Kết quả` Mục Designer + `## MR` + dòng index `wip/index.md` sang `✅ xong`.
-- Cũ phiên 2: Mục BA (4/4), Mục Architect (4/4) → [feasibility.md](../docs/specs/sprint-10/feasibility.md), mã spike `docs/specs/sprint-10/spike/`.
-- Ghi chú cũ phiên 1 (đã dùng, giữ để tham khảo cách B/C):
-  - ML Kit Text Recognition v2 hỗ trợ tiếng Việt (Latin, mức "supported") — https://developers.google.com/ml-kit/vision/text-recognition/v2/languages (2026-12-24). Thư viện Expo: `expo-mlkit-ocr` (Expo Module, cần dev build — app đã dùng `expo prebuild`), `expo-text-extractor`, `@react-native-ml-kit/text-recognition`.
-  - Claude Haiku 5.5: 0,10 / 0,50 USD mỗi 1 triệu token vào/ra; Sonnet 5.5: 2 / 10; Haiku 4.5: 1 / 5 — https://platform.claude.com/docs/en/about-claude/pricing (2026-12-24). Token ảnh = ⌈w/28⌉×⌈h/28⌉ → 1280×960 ≈ 1.610 token — https://platform.claude.com/docs/en/build-with-claude/vision. Ước 1 bill ≈ 2.100 token vào + 150 ra → Haiku 5.5 ≈ 0,29 USD/1.000 bill; Sonnet 5.5 ≈ 5,7 USD/1.000.
-  - Gemini 3.1 Flash-Lite: 0,25 / 1,50 USD mỗi 1 triệu token — https://ai.google.dev/gemini-api/docs/pricing (≈ 0,6 USD/1.000 bill).
-  - Google Cloud Vision TEXT_DETECTION: 1.000 lần/tháng miễn phí, sau đó 1,5 USD/1.000 — https://cloud.google.com/vision/pricing.
-  - Máy không có tesseract, không có khoá API (không lấy, không cần). Spike đề xuất: tự tạo ≥ 12 ảnh bill VN bằng PIL (font DejaVu, thêm mờ/xoay) trong `/tmp`, dùng `tesseract.js` (npm, cài ở /tmp) + gói `vie` làm proxy cho đọc trên máy; viết luật tìm tổng (prototype JS trong /tmp, không vào app) chạy trên chữ đọc được → % đúng tổng + % đúng nhóm. Cách B/Gemini: không đo được (không khoá) → ghi rõ, đưa bước spike thật có khoá owner vào plan code. Bộ ảnh bill VN thật công khai: MC-OCR 2021 (RIVF) — ghi làm nguồn cho spike thật.
-  - Gợi ý nhóm từ lịch sử: không cần bảng mới — app query `expenses` (`note ilike '<cửa hàng>%'`, 180 ngày, RLS sẵn) → nhóm nhiều nhất. Chống lạm dụng (B): bảng `receipt_scans(user_id, day, count)` + Edge Function kiểm JWT, ≤ 20/ngày, ảnh ≤ 1 MB.
-  - Edge Functions gói Free: 500.000 lần gọi/tháng (cần kiểm lại nguồn).
-- Sửa ở spec §7 Q2: số tiền sai (xem `### Kết quả` của Mục BA).
-- Sau đó: Mục Designer (mockup theo `docs/specs/sprint-9/design/mockups.html`, plan code `wip/2026-12-24-s10-code-plan.md`), cuối cùng `## MR` + đổi dòng index sang `✅ xong`.
-
 Lịch: ba → architect → designer
 Nhánh: docs/s10-receipt-scan
 Model: opus — việc thiết kế + điều tra kiến trúc
@@ -78,6 +61,35 @@ Phụ thuộc: Điều tra khả thi
 - [x] Mở mockup bằng trình duyệt, chụp kiểm: 0 phần tử tràn, 0 chữ Việt ở bản EN
   - Playwright 1300×900 (qua `http.server`, vì `file://` bị chặn): 14 máy, 0 phần tử vượt khung máy (VI + EN), 0 dòng chữ Việt ở EN; chụp 3 nhóm A/B/C. Lỗi console duy nhất: thiếu favicon. `.thumb` báo `scrollWidth` lớn vì nút xoá cố ý thò ra (như S9), vẫn trong khung.
   - Sửa: C2 (0 đ) nút Lưu sáng → mờ khi số tiền 0; chú thích A1 "cạnh mic" → "dòng riêng dưới số tiền + mic".
-- [ ] Viết plan code `wip/2026-12-24-s10-code-plan.md` (mỗi bước ≤ 1 ngày) chỉ cho cách A
-- [ ] Cập nhật dòng ở `wip/index.md` sang ✅ xong
-### MR
+- [x] Viết plan code `wip/2026-12-24-s10-code-plan.md` (mỗi bước ≤ 1 ngày) chỉ cho cách A
+  - [2026-12-24-s10-code-plan.md](2026-12-24-s10-code-plan.md): 8 bước S10-A…H (~6,5 ngày), mỗi bước ≤ 1 ngày, release v10.0.0, không migration.
+- [x] Cập nhật dòng ở `wip/index.md` sang ✅ xong
+### Kết quả
+- Mockup [mockups.html](../docs/specs/sprint-10/design/mockups.html): 14 màn (A1–A4 nút + nguồn, B1–B6 đang đọc + điền sẵn + chọn tổng, C1–C4 lỗi + mất mạng), VI/EN. Kiểm bằng Playwright: 0 phần tử vượt khung máy, 0 chữ Việt ở EN, chụp 3 nhóm.
+- Plan code [2026-12-24-s10-code-plan.md](2026-12-24-s10-code-plan.md): S10-A thư viện → B tìm tổng → C ngày/cửa hàng → D đoán nhóm → E giao diện → F nối luồng → G máy thật ≥ 10 bill → H release v10.0.0. Chờ owner `ok` mới code.
+- Quyết định tự chọn (Designer):
+  - Nút "Đọc bill" là viên thuốc trên dòng riêng dưới Số tiền + mic. Lý do: số 7 chữ số + mic + viên thuốc > 296 px bề rộng nội dung máy 360 px.
+  - Nút Lưu mờ khi Số tiền = 0 (sửa C2 để khớp luật S9).
+  - Plan thêm bước S10-F "nối luồng" (0,5 ngày) tách khỏi giao diện, để mỗi bước ≤ 1 ngày.
+- Sổ lời khách: "pop up ở giữa màn" → mọi hộp (chọn nguồn A2, quyền A4, đang đọc B1, chọn tổng B4/B5) nằm giữa màn, đã chụp kiểm. "Không xấu dần" → dựng từ CSS + icon S9, cùng token, không thêm trang trí. Không có `projects/daynest/taste.md` → bám mockup S9 làm bản mốc.
+- Còn lại: owner duyệt plan code; S10-G đo bill thật.
+- Đã dọn: tắt `python3 -m http.server`, đóng trình duyệt, xoá thư mục ảnh chụp `.playwright-mcp/`.
+- Kinh nghiệm: Playwright MCP chặn `file://` → chạy `python3 -m http.server --bind 127.0.0.1` ở thư mục mockup; ảnh chụp chỉ lưu được trong thư mục làm việc, nhớ xoá sau.
+- Codemap: không có → grep như cũ.
+
+## MR
+Title: docs: add sprint 10 receipt scan spec, feasibility, mockups and code plan
+
+### Summary
+- Spec S10 `docs/specs/sprint-10/index.md`: nút "Đọc bill" ở form Chi, R1–R8, 17 tình huống lỗi VI + EN, AC-R1…AC-R11, owner chốt cách A (đọc trên máy, 0 đ).
+- Khả thi `docs/specs/sprint-10/feasibility.md` + mã spike `docs/specs/sprint-10/spike/`: chọn `expo-mlkit-ocr`; spike Tesseract 15 ảnh rõ (14/15 tổng đúng, 15/15 nhóm) và 12 ảnh chụp vội (1/12 điền sai sau luật "không nhãn tổng → hỏi"); ước M.
+- Mockup `docs/specs/sprint-10/design/mockups.html`: 14 màn, VI/EN, hộp thoại giữa màn.
+- Plan code `wip/2026-12-24-s10-code-plan.md`: 8 bước ≤ 1 ngày, release v10.0.0.
+- `docs/specs/index.md` §2: bỏ hướng "Go API đọc bill bằng Claude API", ghi cách A.
+
+### Impact
+- Chỉ tài liệu. Không đổi code app, không migration, không build, không deploy.
+
+### Note
+- Mockup kiểm bằng Playwright (Chromium, 1300×900): 14 máy, 0 phần tử vượt khung máy ở VI và EN, 0 dòng chữ Việt ở bản EN; lỗi console duy nhất là thiếu favicon.
+- Code chỉ bắt đầu khi owner duyệt plan code.
